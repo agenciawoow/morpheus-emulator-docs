@@ -89,7 +89,7 @@ The shipped file has rows for the Shining Tail mounts (`12 83`, `12 84`: +50000 
 {% step %}
 ### Add the client item entry (Item.bmd)
 
-**Client Hub → Client Files → Item.bmd**, filter **Pets**: **Duplicate** a similar pet (or **+ New item**), set `13` / `150`, **Item name** `Crystal Fox`, size 1 × 1, level 1 and the same classes as the server row. Save every language.
+**Client Hub → Client Files → Item.bmd**, filter **Pets**: **Duplicate** a similar pet (or **+ New item**), set **ID** `13` / **Idx** `150` in the **Identity** tab, **Item name** `Crystal Fox`, size 1 × 1, level 1 and the same classes as the server row. Save every language.
 
 The client does not know the `PetItemOption.txt` bonuses. To show them, add tooltip lines in **Client Files → ItemTooltipText** (the phrases, for example "Damage +10%") and **ItemTooltip** (the slot for `13, 150`, one **Line** per phrase).
 {% endstep %}

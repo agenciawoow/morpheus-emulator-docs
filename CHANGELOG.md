@@ -12,7 +12,7 @@ Morpheus Emulator is developed by Hi Networks. Each entry links to the page that
 |---|---|
 | **Platforms** | Windows (32 and 64 bit), Android, iPhone and iPad, macOS, web browser and mobile browser, all on the same server, account and character |
 | **Events** | 32 in total: 14 MU classics and 18 built for Morpheus |
-| **Commands** | 88 registered commands for players, shops, events and moderation, each with its own permission and requirements |
+| **Commands** | 91 registered commands for players, shops, events and moderation, each with its own permission and requirements |
 | **In-game languages** | 7: English, Portuguese, Spanish, Chinese, Korean, Vietnamese and Thai, switchable inside the game |
 | **Custom systems** | More than 40 modules that do not exist in the original MU |
 | **Classes** | 15 classes, with all 225 matchups simulated by the balance tool |
@@ -35,6 +35,9 @@ Most custom systems are switched on in `GameServer/Data/GameServerInfo - Custom.
 | Jewel Bank | Deposit and withdraw jewels, with duplication protection validated on the server | [Feature overview](features.md#jewel-bank) |
 | Party voice | Voice chat inside the game on PC, Android and browser, with no external program | [Server features](muserver/customs/server-features.md) |
 | Discord Rich Presence | The player's character and your server name show on their Discord profile | [Feature overview](features.md#discord-rich-presence) |
+| Limit Breaker | A power state the player charges by playing and activates for a limited time, with an aura and server-validated bonuses | [Limit Breaker](muserver/customs/limit-breaker.md) |
+| Cosmetic Shop | Skins and ground runes that change the character's look, with a 3D preview; ownership per account, checked on the server | [Cosmetic Shop](muserver/customs/cosmetic-shop.md) |
+| Boss HP Bar and Top 5 Damage | Health bar for bosses, live Top 5 of damage dealers and a victory screen, on PC, mobile and browser | [Boss HP Bar](muserver/customs/boss-hp-bar.md) |
 
 ### Gameplay and economy customs
 
@@ -60,6 +63,9 @@ Most custom systems are switched on in `GameServer/Data/GameServerInfo - Custom.
 | Custom Move | `/move` destinations of your own, with level, reset and VIP requirements | [Custom Move](muserver/customs/custom-move.md) |
 | Bot Buffer | Buffer bots that buff players, optionally reserved for VIP accounts | [Bot Buffer](muserver/customs/bot-buffer.md) |
 | Command descriptions | Custom description text for every command | [Server features](muserver/customs/server-features.md) |
+| Weather | Rain, storm, snow, blizzard, sand and fog per map on a schedule, with a game clock; `/clima` for GMs | [Weather](muserver/customs/weather.md) |
+| Item effects | Extra visual effects on items, wings and sets, on by default and switchable by the player | [Item effects](muserver/client/item-effects.md) |
+| Restricted room | A GameServer that only the accounts you list can enter | [Restricted room](muserver/gameserver/restricted-room.md) |
 
 ### Server features
 
@@ -68,7 +74,7 @@ These are switched on in the GameServer configuration and documented together on
 | Feature | What it does |
 |---|---|
 | Offline store | The personal shop keeps selling while the player is disconnected |
-| Offline attack | The character keeps attacking while the player is disconnected, with auto potion, auto buff and auto resume per account level |
+| Offline attack | The character keeps attacking while the player is disconnected, with auto potion, auto buff and auto resume per account level; offline characters come back by themselves after a GameServer restart |
 | Offline MU Helper | Offline hunting with its own experience rate, duration and minimum level |
 | Guild warehouse | Shared warehouse for the guild, restricted by member rank |
 | Inventory extension | Players buy extra inventory slots |
@@ -207,6 +213,55 @@ All notable changes, newest first.
 ### Fixed
 
 - Full-screen mode in the editors no longer gets stuck in its original position.
+
+## November–December 2026
+
+New systems on every platform, a smarter mobile HUD and many server fixes.
+
+### Added
+
+- **Limit Breaker.** A power state charged by playing (kills, experience, bosses, valid PvP, events, resets, time online) and activated for a limited time, with an aura per equipped item. Energy, bonuses and duration are calculated and validated by the GameServer and saved by the DataServer. See [Limit Breaker](muserver/customs/limit-breaker.md).
+- **Cosmetic Shop.** Skins and runes in three layers with a 3D preview, shown also on the character selection screen. Ownership per account, purchases authoritative on the server, `/cosmetic give` for GMs. See [Cosmetic Shop](muserver/customs/cosmetic-shop.md).
+- **Boss HP Bar and Top 5 Damage.** A bar for each boss, a live ranking of the five players dealing the most damage and a victory screen with the Top 1. See [Boss HP Bar](muserver/customs/boss-hp-bar.md).
+- **Item effects.** Extra visual effects on items, wings and sets, on by default. See [Item effects](muserver/client/item-effects.md).
+- **Weather.** Rain, storm, snow, blizzard, sand and fog per map, on a schedule with a game clock and in-game notices, with wet ground, puddles, snow on the ground and reflections in the client. `/clima` forces the weather and `/reload weather` reloads the schedule. See [Weather](muserver/customs/weather.md).
+- **Restricted room.** `ServerCheckConnectMember` turns a GameServer into a room for the accounts listed in `Data/ConnectMember.txt`. See [Restricted room](muserver/gameserver/restricted-room.md).
+- **`/autopot`** turns automatic potions on and off, on every platform. See [Chat commands](muserver/data/commands.md).
+- **`/make` and `/makeset` accept a harmony (yellow) option.** See [Harmony with /make](muserver/data/commands.md#harmony-with-make-and-makeset).
+- **Kanturu and Icarus entry rule.** `KanturuEnterMount` and `IcarusEnterMount` in `GameServerInfo - Event.dat` decide whether the Dark Horse, or no mount at all, is enough to enter. See [GameServerInfo - Event](muserver/gameserver/event.md#kanturu-event-settings).
+- **Morpheus Shop rental periods.** Every item card offers 1, 7 or 30 days or permanent, each with its price; timed items are delivered with their expiry date. Category names come from the server, per language (`cat_<n>`). See [Morpheus Shop](muserver/customs/morpheus-shop.md).
+- **Offline characters resume after a restart.** Characters in offline attack, offline store or offline helper come back by themselves after a GameServer crash or restart. **File > Offline User Disconnect** closes them for good. See [Server features](muserver/customs/server-features.md).
+- **Per-device limit across all rooms.** `MaxHWIDConnection` and `MaxIpConnection` in `JoinServer.ini`; offline accounts count, and the owner can always get back into their own offline account. See [JoinServer](muserver/servers/joinserver.md).
+- **JoinServer reloads `JoinServer.ini` without a restart**, when the file is saved or from the File menu. See [JoinServer](muserver/servers/joinserver.md#reload).
+- **Beta Mode.** Records which accounts entered during Beta 1 or Beta 2, with first and last access. See [DataServer](muserver/servers/dataserver.md#beta-mode-table).
+- **Time played** per account in the My Account panel. See [DataServer](muserver/servers/dataserver.md#play-time).
+- **Elf Soldier window switch.** `ElfBufferQuestEnable` chooses between the Elf Soldier window (buff and quests) and the direct buff. See [GameServerInfo - Common](muserver/gameserver/common.md#elf-buffer-settings).
+- **Chat emoji**, the **floating chat window**, the **attack mode** choice on the Ctrl button, the **punch button**, the draggable **invasion and boss widget** and a configurable **Auto Combo** on mobile. See [Mobile HUD](features.md#mobile-hud).
+- **Battle Pass daily XP cap notice.** Players are told in the chat and in the panel when a source or the daily cap is reached, and the panel shows today's XP and the cap. "Claim all" claims both tracks in one request.
+
+### Changed
+
+- **Settings redesigned** on mobile and in the mobile browser: Graphics, Game, Audio, Interface and Joystick tabs, a Restore defaults button on each, a new FPS list and weather quality. See [Settings](features.md#settings).
+- **Skill cooldowns come from the server.** The GameServer sends the `Delay` of `Skill.txt` to the client at login, so the client shows and respects the same cooldown without editing any client file. Teleport now respects its `Delay` on the server too.
+- **Android, iPhone and iPad, and the browser** received the four new systems (Limit Breaker, Cosmetic Shop, Boss HP Bar with Top 5 Damage, Item effects) with the same behaviour as the PC.
+- **Browser play per room.** The browser client now tells the RelayServer which room it wants, so each room needs its own route. See [RelayServer](muserver/servers/relay-and-voice.md#one-route-per-room-browser-play).
+
+### Fixed
+
+- Morpheus Shop: the balance is checked on the server; items bought for days were delivered as permanent; tickets came with 255 entries (durability now comes from the catalog or the item's default); socket, harmony and ancient are priced and limited as configured; buying a seal while another of the same family is active is refused before charging.
+- Evil Spirit hits the whole radius on the server; Fire Scream hits each target once per cast.
+- The offline helper walks to monsters within its attack distance, checks mana and AG before casting, and picks up items as configured in the panel.
+- `/mreset` delivers the whole advanced item bag; Battle Pass rewards are never lost when the inventory is full (all or nothing).
+- `/reload custom` updates the whole Battle Pass, including texts, missions of online players and an open panel.
+- Monsters created with `/spot` or summons wander around their spawn point; Selupan outside the Raklion event moves and attacks.
+- Latency check compares intervals instead of the total since login (it was disconnecting players with normal jitter); Chaos Castle accepts the Access Ticket and logs why an entry was refused.
+- Monster life set too high in `CustomMonster.txt` is capped with a warning instead of overflowing the client's health bar.
+- A GameServer started from a shortcut in another folder finds its own `Data` folder.
+- Experience from kills above 4.29 billion no longer goes backwards.
+- Server change to Crywolf, Castle Siege and other maps of the CS server no longer returns the player to Lorencia on mobile and browser.
+- Lost Map tells the player why the portal did not open.
+- Mobile: empty server list on slow phones, Dark Raven not attacking players, refused jewels returning to the slot without a message.
+- Windows: crash when opening the Ranking while transformed.
 
 ## [6.0] - 2026-08
 

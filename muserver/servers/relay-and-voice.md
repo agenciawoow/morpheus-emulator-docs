@@ -27,7 +27,7 @@ INI format, section `[Relay]`.
 | Key | Default | Values | Description |
 |---|---|---|---|
 | `TlsCert` | (empty) | text | Subject (name) of the TLS certificate installed in the Windows certificate store **Local Machine > Personal (My)**. When set, the relay serves secure `wss://`. When empty, it serves plain `ws://`. |
-| `Map1` to `Map32` | (empty) | `wsPort:targetHost:targetPort` | One route each. `wsPort` = port the browser opens; `targetHost` = IP of the ConnectServer or GameServer; `targetPort` = that server's TCP port. |
+| `Map1` to `Map32` | (empty) | `wsPort[/path]:targetHost:targetPort` | One route each. `wsPort` = port the browser opens; `/path` (optional) = route only that path, see [One route per room](#one-route-per-room-browser-play); `targetHost` = IP of the ConnectServer or GameServer; `targetPort` = that server's TCP port. |
 
 `Map` numbers do not have to be consecutive: every key from `Map1` to `Map32` is checked, and missing ones are skipped.
 
@@ -40,12 +40,54 @@ TlsCert = <subject of your certificate>
 ; Browser -> wss 44490 -> ConnectServer
 Map1 = 44490:127.0.0.1:44405
 
-; Browser -> wss 44491 -> GameServer 0
+; Browser -> wss 44491 -> GameServer 0 (default room)
 Map2 = 44491:127.0.0.1:55901
 
-; Browser -> wss 44492 -> GameServer 1
-Map3 = 44492:127.0.0.1:55902
+; Browser -> wss 44491/gs55902 -> GameServer 1
+Map3 = 44491/gs55902:127.0.0.1:55902
 ```
+
+The browser client always uses `44490` for the ConnectServer and `44491` for every GameServer; rooms are told apart by the path, as explained below.
+
+### One route per room (browser play)
+
+The browser client opens **every** GameServer on the same WebSocket port, `44491`, and adds the room's port to the address as a path: `/gs55901`, `/gs55902`, and so on (the ConnectServer port, `44490`, uses `/cs`). The relay picks the destination by that path:
+
+- A mapping written as `wsPort/path:targetHost:targetPort` serves only that path.
+- A mapping with no path is the **default (wildcard)** of its port: it receives every path that has no route of its own.
+
+So each GameServer room needs its own line:
+
+```
+MapN = 44491/gs<GameServer port>:<GameServer host>:<GameServer port>
+```
+
+{% hint style="warning" %}
+Without that line, browser players who pick that room in the server list land in the **default room** (the wildcard mapping of `44491`). Nothing shows an error: they simply enter the wrong GameServer. If the port has no wildcard either, the connection is closed and the relay logs `sem rota para o caminho pedido`.
+{% endhint %}
+
+Example with three rooms on the same machine: 55901 (default), 55902 and 55903.
+
+```ini
+[Relay]
+TlsCert = <subject of your certificate>
+
+; ConnectServer
+Map1 = 44490:203.0.113.10:44405
+
+; Default room: any /gs path without its own route
+Map2 = 44491:203.0.113.10:55901
+
+; One line per extra room
+Map3 = 44491/gs55902:203.0.113.10:55902
+Map4 = 44491/gs55903:203.0.113.10:55903
+```
+
+You can also give the default room its own line (`Map5 = 44491/gs55901:203.0.113.10:55901`); the wildcard then only catches paths you did not list.
+
+After editing `RelayServer.ini`, **restart the RelayServer**: mappings are read only at startup. Each successful connection is logged in green with its path and destination (`UPGRADE OK "GET /gs55902 ..." -> host:55902`), which is the quickest way to confirm the route.
+
+Checklist for a new room: [Multiple GameServers](../gameserver/multiple-gameservers.md#adding-a-new-room).
 
 ### Rules and pitfalls
 

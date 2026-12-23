@@ -10,7 +10,7 @@ This page explains what each part brings to your server. For the full list of sy
 |---|---|
 | 6 platforms | Windows, Android, iPhone and iPad, macOS, web browser and mobile browser |
 | 32 events | 14 MU classics and 18 built for Morpheus |
-| 88 commands | Player, shop, event and moderation commands |
+| 91 commands | Player, shop, event and moderation commands |
 | 7 in-game languages | English, Portuguese, Spanish, Chinese, Korean, Vietnamese and Thai |
 | 7 server programs | Connect, Data, Join, Game, GameServerCS, Relay and Voice |
 | 40+ custom systems | Modules that do not exist in the original MU |
@@ -67,6 +67,30 @@ Players talk by voice inside the game, on PC, Android and browser, with no Disco
 ### Discord Rich Presence
 
 The player's character shows up on their Discord profile with your server's name. Every connected player advertises your server to their friend list, at no cost.
+
+### Limit Breaker
+
+A power state the player charges by playing and then activates for a limited time, with an aura around the character and bonuses calculated and validated by the server. See [Limit Breaker](muserver/customs/limit-breaker.md).
+
+### Cosmetic Shop
+
+A shop of skins and runes (a glowing mark on the ground under the character) that change how the character looks, with a 3D preview before buying. Ownership is per account and checked on the server. See [Cosmetic Shop](muserver/customs/cosmetic-shop.md).
+
+### Boss HP Bar and Top 5 Damage
+
+Bosses get their own health bar on screen, a live Top 5 of who is doing the most damage and a victory screen for the participants. Available on PC, mobile and browser. See [Boss HP Bar](muserver/customs/boss-hp-bar.md).
+
+### Weather
+
+Rain, storms, snow, blizzards, sandstorms and fog per map, on a schedule you define, with a game clock, wet ground, puddles and reflections. GMs can force the weather with `/clima`. See [Weather](muserver/customs/weather.md).
+
+### Item effects
+
+Extra visual effects on items, wings and sets on every platform. Players can turn them off in the settings; they are on by default. See [Item effects](muserver/client/item-effects.md).
+
+### Restricted room
+
+Turn any GameServer into a room only for the accounts you list: testers, VIP guests or staff. See [Restricted room](muserver/gameserver/restricted-room.md).
 
 ## Morpheus Tournament: the Colosseum
 
@@ -174,7 +198,7 @@ See [Balance Class](muserver/customs/balance-class.md).
 
 ## Commands
 
-There are 88 registered commands, each with its own permission and requirements.
+There are 91 registered commands, each with its own permission and requirements.
 
 | Group | Examples |
 |---|---|
@@ -206,6 +230,41 @@ My Account: the in-game account panel — change password, change PIN, last logi
 - Minimap, name plates and status bars unified.
 - Character selection screen rebuilt with its own scene.
 - Mobile camera with larger controls and an option to hide the interface for screenshots.
+
+## Mobile HUD
+
+The on-screen interface of Android, iPhone and iPad and the mobile browser was extended with:
+
+| Feature | What it does |
+|---|---|
+| Chat emoji | Players pick an emoji from the chat box on PC (`ChatEmoticon` in the [client settings](muserver/client/client-settings-reference.md)); it travels as a short code such as `:e12:` and is drawn as the emoji in the chat and chat balloons, also on mobile. |
+| Floating chat | A translucent chat window on top of the game, which the player can drag, minimize (with an unread counter) and restore. It shows only player chat (general, `/post`, party, guild, whisper, trade); system messages stay as notifications. Off by default; the player turns it on in the chat panel. |
+| Attack mode | The Ctrl button opens a choice of three modes: **Monsters** (never hits players), **Target only** (only the player or monster the player tapped) and **Forced** (the classic Ctrl: hits whatever is in range). The choice is saved. |
+| Punch button | Attack without a skill: tap a monster to mark it, hold the button to chase it and hit. |
+| Invasion and boss widget | Name, time left, monsters alive and boss kills of the running invasions. The player can drag it anywhere; the position is saved. |
+| Auto Combo | One button casts the combo rotation. You choose the interval and whether it is for Blade Knights only or every class (`MobileComboIntervalMs` and `MobileComboClassMode` in the [client settings](muserver/client/client-settings-reference.md)). |
+
+## Settings
+
+The in-game settings panel of Android, iPhone and iPad and the mobile browser was redesigned into five tabs, each with a **Restore defaults** button.
+
+<figure><img src=".gitbook/assets/settings-graphics.png" alt="Settings, Graphics tab"><figcaption><p>Graphics: graphics mode, FPS limit, render switches, item effects and weather.</p></figcaption></figure>
+
+| Tab | Contents |
+|---|---|
+| Graphics | Graphics mode (Quality, Performance, Extreme); FPS limit (60, 90, 120 or unlimited; fewer frames save battery); switches for effects, equipment, terrain, objects, **Item effects** (on by default) and **Weather effects**; weather quality (low, medium, high). |
+| Game | Auto attack, Auto Ctrl and auto potion; game language; whisper sound and the swipe hint. |
+| Audio | Music and sound effects volume (0 to 10, shown in percent), mute; changes apply immediately. |
+| Interface | Hide the HUD, hide chat notifications, show item names on the ground; text size (four sizes); performance indicator with FPS, ping, connection and battery. |
+| Joystick | Fixed mode, custom joystick, and its size and horizontal and vertical position. |
+
+<figure><img src=".gitbook/assets/settings-game.png" alt="Settings, Game tab"><figcaption><p>Game: combat helpers, language and general options.</p></figcaption></figure>
+
+<figure><img src=".gitbook/assets/settings-audio.png" alt="Settings, Audio tab"><figcaption><p>Audio: music and sound effects volume.</p></figcaption></figure>
+
+<figure><img src=".gitbook/assets/settings-interface.png" alt="Settings, Interface tab"><figcaption><p>Interface: HUD, text size and performance indicator.</p></figcaption></figure>
+
+<figure><img src=".gitbook/assets/settings-joystick.png" alt="Settings, Joystick tab"><figcaption><p>Joystick: fixed or custom joystick, size and position.</p></figcaption></figure>
 
 ## Multilingual server
 

@@ -32,7 +32,7 @@ References: [Items](../muserver/data/items.md), [Client custom files](../muserve
 The **group** (0 to 15) decides what the item is: 0 swords, 5 staffs, 6 shields, 7 to 11 armor pieces, 12 wings and misc, 13 pets/rings/pendants, 14 consumables and jewels. The **index** (0 to 511) must be free in **all three** places:
 
 - the server `Data/Item/Item.txt` (section `0` for swords),
-- the client **Item.bmd** (search `0,120` in **Client Files → Item.bmd**),
+- the client **Item.bmd** (search `0,120` in **Client Files → Item.bmd** — the list shows the code as **IDXi** 120 with **ID** 0),
 - the client custom file `CustomItem.txt` (search the `0  120` row).
 
 {% hint style="warning" %}
@@ -77,7 +77,7 @@ Apply it: **restart the GameServer** (recommended after adding items), or use **
 The client has its own item table, with the name, size and requirements it displays. Open **Client Hub → Client Files**, select **Item.bmd**:
 
 1. Find a similar sword (filter **Weapons**, search its name) and click **Duplicate**, or click **+ New item**.
-2. Set the type/index to `0` / `120`.
+2. **Identity** tab: set **ID** `0` and **Idx** `120` (the **IDXi** becomes 120). The new item is born at the first free Idx of the group; a warning shows if another item already uses the code.
 3. **Identity** tab: **Item name** `Morpheus Blade`, **Size (X × Y)** 1 × 4.
 4. **Combat**: damage 250–280, attack speed 50.
 5. **Requirements**: **Character level** 380, **Strength** 160, **Agility** 60.

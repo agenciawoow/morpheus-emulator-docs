@@ -86,6 +86,17 @@ Client-side attack speed cap per class (attack speed grows with Agility up to th
 | `RankUserShowMasterReset` | `1` | `1` | 1 = include master resets in the rank info. |
 | `RankUserNeedAltKey` | `0` | `0` | 1 = only show the rank while Alt is held. |
 | `PartyHpBarType` | `1` | `0` | Party HP bar: 0 = normal, 1 = icon, 2 = off. |
+| `NamesStyleType` | `1` | `1` | What is drawn with a player's name over the head: 0 = off (same as 1), 1 = guild crest + Gens logo, 2 = Gens logo only, 3 = guild crest only, 4 = name only. "Guild crest" includes the guild-name line under the player name. The enemy mark on Gens war maps always stays (it is a target indicator). Monsters, NPCs and the Rank User badge are not affected. Requires regenerating `morph.pak`. |
+| `NamesStyleMouseOver` | `0` | `0` | 1 = the name, guild and Gens of players only show while the mouse (PC) or the finger (mobile) is over the character, while the player is talking, or if the player is a GM. Applies to your own name too. 0 = name always shown on every player. Requires regenerating `morph.pak`. |
+| `HpBarPlayerSafeZone` | `1` | `1` | 1 = the green HP bar also shows over players standing in a safe zone. 0 = inside a safe zone the bar is hidden and comes back as soon as the player leaves. The red party bar and monsters are not affected. Requires regenerating `morph.pak`. |
+| `HpBarPlayerMouseOver` | `0` | `0` | 1 = the green HP bar of other players only shows on mouse-over (PC) or touch (mobile). 0 = always visible. Both HP bar rules apply at the same time. Requires regenerating `morph.pak`. |
+| `LongPressInteractionSwitch` | `0` | `1` | Android, iOS and mobile web only. 1 = holding a finger on another player for about half a second opens a menu with the actions below (the same menu as Alt+click on PC). The menu only appears with this on and at least one action on. A missing key counts as 0, so regenerating the pak with an old settings file does not turn it on. Requires regenerating `morph.pak`. |
+| `LongPressInteractionTrade` | `0` | `1` | 1 = Trade in the long-press menu (normal trade request, with the countdown set by `LongPressInteractionTimeout`). |
+| `LongPressInteractionParty` | `0` | `1` | 1 = Party in the long-press menu (party invite, with the countdown). |
+| `LongPressInteractionDuel` | `0` | `1` | 1 = Duel in the long-press menu (duel challenge, with the countdown). |
+| `LongPressInteractionBuy` | `0` | `1` | 1 = Buy in the long-press menu, shown only when the touched player has a personal store open. |
+| `LongPressInteractionTimeout` | `30` | `30` | Seconds the other player has to accept a request made from the long-press menu; they see a countdown and the request expires on its own. Range 5 to 120: 0 or less becomes 30, values outside the range are clamped (the GameServer applies the same range). Requests made the traditional way keep their usual times. |
+| `ShowExperienceMessage` | `1` | `2` | Where the "N Exp gained" chat line (one per monster killed) shows: 0 = nowhere, 1 = everywhere, 2 = desktop interface only (PC, macOS and the web version in desktop mode; Android, iOS and mobile web hide it). Only the message changes: the EXP is still gained. A missing key or a value outside 0 to 2 counts as 1. This key may sit in **any** section: the template puts it on the last line of the file, under `[SocialLogin]`, and the client settings editor keeps it wherever it is (a missing key is added to `[Custom]`). Requires regenerating `morph.pak`. |
 | `CustomMenuSwitch` | `0` | `1` | 1 = custom menu button. |
 | `CustomMenuType` | `0` | `2` | 1 = logo texture button, 2 = button next to the MU Helper. |
 | `EnableVipShopButton` | `0` | `0` | Menu button: Buy VIP window ([Buy VIP](../customs/buy-vip.md)). |
@@ -130,6 +141,8 @@ Client-side attack speed cap per class (attack speed grows with Agility up to th
 | `MobileBtnAttack` | `1` | `1` | Android/iOS only. Show the Auto Attack button. |
 | `MobileBtnPick` | `1` | `1` | Android/iOS only. Show the Auto Pick button. |
 | `MobileBtnCtrl` | `1` | `1` | Android/iOS only. Show the Ctrl button. |
+| `MobileComboIntervalMs` | `130` | `130` | Android/iOS/mobile web only. Milliseconds between the 3 skills of the Auto Combo button. Range 50..1000 (the Encoder writes the limit when out of range; 0 or less = 130). |
+| `MobileComboClassMode` | `1` | `1` | Android/iOS/mobile web only. 0 = Blade Knight only (other classes get a chat notice if an old HUD still shows the button), 1 = all classes, each casting its own rotation (a real server-side combo only with `EnableComboToAllSwitch = 1`). |
 | `NPCShopWebview` | `1` | `1` | Mobile: NPC shop (buy/sell/repair) as a WebView panel (0 = native). Needs `InterfaceMobileSwitch = 1`. |
 | `StorageWebview` | `1` | `1` | Mobile: vault/storage as WebView. |
 | `NpcDialogWebview` | `1` | `1` | Mobile: every other NPC window (dialogs, quests, Lucky Coin, Chaos Machine NPCs, guild creation) **and** the MU Helper settings, as WebView. One switch for the whole group. |

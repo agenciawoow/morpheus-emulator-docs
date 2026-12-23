@@ -147,6 +147,23 @@ end
 
 Maps 30, 31, 34, 41, 42 and 79 are Castle Siege, Land of Trials, Crywolf, Barracks, Refuge and Loren Market.
 
+## Adding a new room
+
+Everything a new GameServer room needs, in order. The example adds a third room, code `2`, port `55903`, on a machine whose public IP is `203.0.113.10`.
+
+| # | File | What to add |
+|---|---|---|
+| 1 | New folder `GameServer3/` | A copy of an existing GameServer folder, next to the others in the MuServer root. |
+| 2 | `GameServer3/Data/GameServerInfo - Common.dat` | `ServerCode = 2`, `ServerPort = 55903` and a `ServerName` of your choice. Both code and port must be unused. |
+| 3 | `GameServer3/Data/GameServerInfo - Common.dat` | `MaxIpConnection` **high** (for example `200`) if you offer browser play: every browser player arrives from the RelayServer's IP, so a low value refuses them after the first few. `0` refuses everyone. |
+| 4 | `ConnectServer/Data/ServerList.dat` | A row in the right group: `2   "Room 3"   "GameServer3"   "203.0.113.10"   55903   "SHOW"`. Then **Reload > Server List** in the ConnectServer. |
+| 5 | `Data/MapServerInfo.dat` | A row in section 0 (`2   0   1   S203.0.113.10   55903`) and the same map exceptions as the other rooms in section 1 (Castle Siege maps sent to the CS server). Then `/reload map` on every running GameServer. |
+| 6 | `RelayServer/Data/RelayServer.ini` | Only for browser play: `MapN = 44491/gs55903:203.0.113.10:55903`, then restart the RelayServer. Without it, browser players who pick this room land in the default room. See [One route per room](../servers/relay-and-voice.md#one-route-per-room-browser-play). |
+| 7 | `GameServer3/Data/GameServerInfo - Common.dat` (optional) | `ServerCheckConnectMember = 1` and a list in `Data/ConnectMember.txt` to make it a room for listed accounts only. See [Restricted room](restricted-room.md). |
+| 8 | Firewall | Open TCP `55903`. |
+
+Start the new GameServer last. It stops at startup with `This GameServerCode (2) doesn't Exist` if step 5 is missing.
+
 ## Rules and pitfalls
 
 - **Every running GameServer needs a row in section 0** of `MapServerInfo.dat`. Otherwise it stops at startup with `This GameServerCode (N) doesn't Exist`.

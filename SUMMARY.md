@@ -49,6 +49,7 @@
 * [Server logs](dashboard/server-logs.md)
 * [Security](dashboard/security.md)
 * [AI assistant](dashboard/ai-assistant.md)
+* [WHMCS provisioning](dashboard/whmcs-provisioning.md)
 * [Dashboard FAQ](dashboard/faq.md)
 
 ## MuServer
@@ -70,6 +71,7 @@
   * [GameServerInfo - Skill](muserver/gameserver/skill.md)
   * [Castle Siege server (GameServerCS)](muserver/gameserver/castle-siege-server.md)
   * [Multiple GameServers](muserver/gameserver/multiple-gameservers.md)
+  * [Restricted room](muserver/gameserver/restricted-room.md)
   * [Languages](muserver/gameserver/languages.md)
 
 ## Game data
@@ -133,10 +135,14 @@
 
 * [Customs overview](muserver/customs/README.md)
 * [Server features](muserver/customs/server-features.md)
+* [Weather](muserver/customs/weather.md)
 * Flagships
   * [Morpheus Shop](muserver/customs/morpheus-shop.md)
   * [Battle Pass](muserver/customs/battle-pass.md)
   * [Balance Class](muserver/customs/balance-class.md)
+  * [Limit Breaker](muserver/customs/limit-breaker.md)
+  * [Cosmetic Shop](muserver/customs/cosmetic-shop.md)
+  * [Boss HP Bar and Top 5 Damage](muserver/customs/boss-hp-bar.md)
 * Gameplay and economy
   * [Buy VIP](muserver/customs/buy-vip.md)
   * [Exchange Coin](muserver/customs/exchange-coin.md)
@@ -171,6 +177,7 @@
 * [Client settings reference](muserver/client/client-settings-reference.md)
 * [Client custom files](muserver/client/custom-files.md)
 * [Effects and item manager files](muserver/client/effects-and-item-manager.md)
+* [Item effects](muserver/client/item-effects.md)
 
 ## Help
 

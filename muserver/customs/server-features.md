@@ -89,6 +89,9 @@ Other requirements: `PersonalShopSwitch = 1` in `Common.dat`, the map's `CustomS
 | `CustomAttackAutoBuff_AL0` .. `_AL3` | `1` | `1` = the account level may use auto-buff (`/attack <skill> 1`). |
 | `CustomAttackAutoBuffDelay` | `10000` | Milliseconds between buff recasts. |
 | `CustomAttackAutoResume_AL0` .. `_AL3` | `1` | `1` = the attack state (skill, spot, auto-buff, plus auto-reset and PvP-off settings) is saved and restored at the next login. |
+| `CustomAttackOffAutoResumeEnable`, `CustomAttackOffAutoResume_AL0` .. `_AL3` | `1` | After a GameServer crash or restart, characters that were in `/offattack` are logged back in automatically (no client needed) and resume attacking at the saved spot with a fresh time budget. State lives in the `CustomOfflineResume` table (DataServer DB). |
+| `CustomStoreOffAutoResumeEnable`, `CustomStoreOffAutoResume_AL0` .. `_AL3` | `1` | Same for `/offstore`, custom and zen stores (items and prices come from `PShopItemValue`). `HelperOfflineAutoResumeEnable` / `HelperOfflineAutoResume_AL*` in Common.dat do the same for the OffHelper. |
+| `OfflineResumeStartDelay` / `OfflineResumeFinalizeDelay` / `OfflineResumeTimeout` | `15` / `3` / `25` | Seconds: wait after JoinServer+DataServer are up before asking for the list; wait after the character is loaded before switching it to offline mode; give up on one character. |
 
 Related, in `Common.dat`: `OffAttackExperienceRate_AL0..3` (experience rate while in offline attack). Other requirements: the map's `CustomAttack` column = `1` in `Data/MapManager.txt`, not in a safe zone, MU Helper not running.
 

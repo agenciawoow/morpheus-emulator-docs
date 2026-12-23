@@ -24,11 +24,15 @@ A row marked **not registered** means the panel doesn't know which program to ru
 
 ## Start all / Stop all
 
-Above the table you find **Start all** and **Stop all**.
+Above the table you find **Refresh status**, **Start all** and **Stop all**.
+
+**Refresh status** reads the state of every service again right away (it also refreshes on its own every 10 seconds). The time of the last reading is shown next to it (`updated at 14:32:05`), so you know what you see is current — useful after **Stop all**, to confirm everything is really off.
 
 ### Start all
 
-Confirm **Start all services?**. Services open **one at a time**, in the order of the **Order** column — by default DataServer, JoinServer, ConnectServer, Relay/Voice and then the GameServers. The next one only opens when the previous one has finished loading and is listening on its port. If one fails, the sequence stops.
+Confirm **Start all services?**. Services open **one at a time**, in the order of the **Order** column — by default ConnectServer, DataServer, JoinServer, GameServer, GameServerCS, RelayServer and VoiceServer. As soon as a service opens and keeps running, the next one starts; the panel does not wait for ports. If one fails, the others still start and the summary tells you which one failed.
+
+If opening a service reports an error but the program is in fact running, the row shows **started** with a warning instead of **failed** — what counts is whether the process is running.
 
 Progress is shown live, for example `in progress — 2 of 6`, and each row shows its state:
 
@@ -36,13 +40,11 @@ Progress is shown live, for example `in progress — 2 of 6`, and each row shows
 |---|---|
 | **queued** | Waiting for its turn. |
 | **opening…** | Being started. |
-| **waiting to be ready (Ns)** | Started; waiting for its port to open. |
-| **ready** | Up and listening. |
+| **started** | Opened and still running. |
 | **skipped** | It **was already running**. |
-| **failed** | It **was not ready within the time limit** or **the process closed right after opening**. |
-| **not run** | Not started because an earlier service failed. |
+| **failed** | **The process closed right after opening**, or another program is already listening on its port. |
 
-Final results: **done**, **finished with problems — see the rows in red**, **stopped: a service did not come up, the following ones were not started**, or **canceled**. You can stop a running sequence with **Cancel sequence**.
+Final results: **done**, **finished: N of M ok, X failed — see the red rows**, or **canceled**. You can stop a running sequence with **Cancel sequence**.
 
 ### Stop all
 
@@ -51,7 +53,7 @@ Confirm **Stop all services?** and choose how to warn players:
 - **Disconnect and save now (recommended)** – GameServers save and disconnect every player, then close.
 - **Warn players and close in N minutes** – players receive a countdown notice first (`players warned: closing in 120s (35 online)`).
 
-GameServers close first (**saving characters… (N online)**), then the other services in **reverse order**.
+GameServers close first (**saving characters… (N online)**), then the other services in **reverse order**. A row only shows **closed** once its process is really gone; if it is still running after a few seconds the row shows **failed** with **the process is still running**.
 
 {% hint style="danger" %}
 If a service shows **force-killed** (**did not close on its own and was force-killed — check that nothing was left unsaved.**), check your database and logs before starting again.

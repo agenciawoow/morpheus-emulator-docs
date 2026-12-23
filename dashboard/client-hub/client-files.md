@@ -60,13 +60,16 @@ The client list only controls what players **see**. The real server list is in t
 
 ## Items (Item.bmd)
 
-A full item editor with category filters (**Weapons**, **Helms**, **Armors**, **Pants**, **Gloves**, **Boots**, **Shields**, **Pendants**, **Rings**, **Wings**, **Pets**, **Jewels**, **Other**) and **Search by name, type or index…**.
+A full item editor with category filters (**Weapons**, **Helms**, **Armors**, **Pants**, **Gloves**, **Boots**, **Shields**, **Pendants**, **Rings**, **Wings**, **Pets**, **Jewels**, **Other**) and **Search by name, IDXi, ID or ID,Idx…** (a single number matches the IDXi or the ID; `14,244` finds group 14, index 244).
+
+The list shows **IDXi** (the full item code, `ID × 512 + Idx` — the `ItemIndex` used by the server custom files) and **ID** (the item group, the section number of the server `Item.txt`). The header badge of the selected item shows all three: `IDXi 7412 · ID 14 · Idx 244`.
 
 Item fields are organised in tabs: **Identity**, **Combat**, **Requirements**, **Classes**, **Resistances**, **Flags**, **Economy**, **Advanced**. Examples:
 
 | Field | Description |
 |---|---|
 | **Item name** | Name shown in game. |
+| **ID** / **Idx** | Group (0 to 15) and index inside the group (0 to 511) — the same section and `Index` column of the server `Item.txt`. The **IDXi** is computed from them. A warning appears when another item already uses the same IDXi; the save is blocked while a duplicate exists (the client keeps only one of two items with the same code). |
 | **Size (X × Y)** | Inventory slots. |
 | **Damage** / **Defense** / **Attack speed** | Combat values. |
 | **Strength**, **Agility**, **Energy**, **Vitality**, **Command**, **Character level** | Requirements to equip. |
@@ -76,7 +79,7 @@ Item fields are organised in tabs: **Identity**, **Combat**, **Requirements**, *
 
 Useful tools:
 
-- **Duplicate** an item, create a **+ New item**, or **Delete** (only applied on save; **Reload** before saving to undo).
+- **Duplicate** an item, create a **+ New item**, or **Delete** (only applied on save; **Reload** before saving to undo). A new or duplicated item is born in the group of its category (jewels 14, wings 12, swords 0, armor pieces 7 to 11…) at the first free **Idx**; adjust **ID**/**Idx** in the **Identity** tab if the server row uses another number.
 - **group edits** – for armor sets, edit fields **concurrently** across all pieces of the set (Helm/Armor/Pants/Gloves/Boots). The name is never shared.
 - Filters **any class** / **only &lt;class&gt;** and **complete sets only**.
 
@@ -117,14 +120,14 @@ Files without a visual editor are listed with their **Role in the game**:
 
 ## Data files
 
-Send `.bmd` (models), `.ozj` / `.ozt` / `.tga` (textures) and `.att` (terrain attributes) straight into the client's `Data` folder. They reach players on the next publication, on PC, Android and the web.
+Send `.bmd` (models), `.ozj` / `.ozt` / `.tga` (textures), `.att` (terrain attributes) and the terrain `.map` / `.obj` (`EncTerrainN.map` tile layers and `EncTerrainN.obj` object placement) straight into the client's `Data` folder. They reach players on the next publication, on PC, Android and the web.
 
 1. Open the folder that will receive the files (for example `object1`, `item`, `player`). Use **New folder** for a folder that doesn't exist yet: it's created on the first upload.
 2. Drag the files onto the upload area, or click it to choose. Up to 25 MB per file. Names are converted to lowercase.
 3. If a file already exists, you are asked to confirm the replacement.
 4. Each file shows **New** or **Pending** until you [publish](publishing-updates.md). The pending list shows every Data file that goes out.
 
-The panel checks the format before saving: a `.ozj` that is really a PNG, or a `.bmd` without the `BMD` signature, is refused with the reason.
+The panel checks the format before saving: a `.ozj` that is really a PNG, or a `.bmd` without the `BMD` signature, is refused with the reason. `.att`, `.map` and `.obj` are encrypted and have no signature, so they are checked by size (`.map` is the fixed 3 × 256 × 256 layers; `.obj` must be a 4-byte header plus whole 30-byte object records).
 
 **Undo** (the arrow on a pending file) brings back exactly the published file, or removes a new file. After publishing there is nothing to undo: send the previous file again instead.
 

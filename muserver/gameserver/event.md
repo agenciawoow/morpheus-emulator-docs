@@ -149,6 +149,10 @@ Page: [Kanturu](../events/kanturu.md).
 | Key | Default | Values | Description |
 |---|---|---|---|
 | `KanturuEvent` | 0 | 0, 1 | `1` = Kanturu boss battle on. |
+| `KanturuEnterMount` | 0 | 0, 1, 2 | What a player needs to enter Kanturu 3 (through the Kanturu 2 NPC and the move list). `0` = wings/cape, Dinorant or Fenrir (original rule: the Dark Lord's Dark Horse is refused). `1` = also the Dark Horse, as the game's own text promises. `2` = no requirement: any mount or pet, or none, Uniria included. The shipped file has `1`. |
+| `IcarusEnterMount` | 0 | 0, 1, 2 | Same values, for moving to Icarus with the move list. The shipped file has `0`. |
+
+Every refusal is written to the GameServer log as `[Kanturu Enter][account][character] recusado`, with the items in the wing and pet slots, so you can see why a player could not enter.
 
 ## Moss Merchant Event Settings
 

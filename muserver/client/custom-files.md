@@ -16,6 +16,10 @@ Most files are always published to the client. Three depend on a client setting:
 | `CustomFullMap.txt` | `[Custom] CustomFullMapSwitch` | `0` | 0 = file not published, map shows only the default markers. |
 | `CustomMorpheusShop.txt` | `[Custom] CustomMorpheusShopSwitch` | `0` | File is always published, but only used when the Morpheus Shop is on. |
 
+`CustomItemPosition.txt` has no setting: a missing or empty file simply means no item is repositioned.
+
+`CustomWeatherEffect.txt` has no setting either, but a missing file (or one with no keys) means the client runs **without weather**: no moving sun, no day/night, no rain or snow effects.
+
 See [Client settings reference](client-settings-reference.md).
 
 ## Files & syntax
@@ -29,6 +33,7 @@ General format (same as the server MemScript files):
 - **Item codes.** Many files use two columns `Type Index` (item group 0-15 and index inside the group). Others use a single item code = `Type * 512 + Index` (for example `14 244` = `7412`, `12 160` = `6304`).
 - **Colors.** Two notations exist, depending on the file: integer RGB `0-255` (three columns) or float RGB `0.0-1.0` (three columns, `value / 255`). Floats above 1.0 make the color brighter.
 - Textures for items are loaded from `Data/Item/Texture/`; item models from `Data/Item/` (or `Data/Player/` for armor sets).
+- **One exception:** `CustomWeatherEffect.txt` is an INI file (`[Section]` and `key=value`), not a table. See [CustomWeatherEffect](#customweathereffect).
 
 {% hint style="info" %}
 Several files carry an old header in Portuguese or Vietnamese, sometimes with column names that do not describe what the column really does. The tables below follow the order in which the columns are actually read when the client data is built. Where a header is misleading, a warning says so.
@@ -223,6 +228,32 @@ Server counterpart: the item must exist in `Data/Item/Item.txt` (and the client'
 Never leave a row with an empty file name (`""`): the client stops reading the file there, so every item registered after it loses its model.
 {% endhint %}
 
+## CustomItemPosition
+
+`CustomItemPosition.txt` - position, rotation and scale of the 3D item inside its slot (inventory, shop, vault, trade, mix), per item range. Items not listed keep the default placement; listed items use the row, applied last. The **first** range that contains the item wins.
+
+| # | Column | Meaning | Values |
+|---|---|---|---|
+| 1 | ItemMinIndex | First item of the range (inclusive) | item code 0-8191 (`Type * 512 + Index`) |
+| 2 | ItemMaxIndex | Last item of the range (inclusive); same as Min for a single item | item code, >= Min |
+| 3 | TranslationX | Added to the current X of the slot | fraction of the slot width (0.5 = half a slot) |
+| 4 | TranslationY | Added to the current Y of the slot | fraction of the slot height |
+| 5 | RotationX | Replaces the X angle | degrees |
+| 6 | RotationY | Replaces the Y angle | degrees |
+| 7 | RotationZ | Replaces the Z angle | degrees |
+| 8 | Scale | Multiplies the current size | > 0 (1.0 = unchanged) |
+
+```
+//ItemMinIndex  ItemMaxIndex  TranslationX  TranslationY  RotationX  RotationY  RotationZ  Scale
+  2148          2153          -0.02         0.05          90.0       0.0        0.0        1.0    //Quiver
+  7412          7412          0.1           0.45          270.0      -10.0      0.0        1.4    //Jewel of Level (14,244)
+end
+```
+
+Rows with a range outside 0-8191, with Min above Max or with Scale 0 or negative are dropped by the client data build, with a warning; the editor refuses to save them. Up to 4096 ranges. No client setting: a missing file means no item is repositioned. Changes reach the game after you publish the client update.
+
+Server counterpart: none.
+
 ## CustomItemRenderMesh
 
 `CustomItemRenderMesh.txt` - per-mesh render layers for items (chrome, glow, bright, animated textures). Several rows per item, one per mesh/layer.
@@ -258,10 +289,12 @@ Server counterpart: none.
 
 `CustomJewel.txt` - custom jewels: model, sale price and the client-side rules for dropping the jewel on an item. See [Custom Jewel](../customs/custom-jewel.md).
 
+Since November 2026 the client file is a **literal copy of the server file** `Data/Custom/CustomJewel.txt` (sections 0, 1 and 2). The client data build reads only section 0 and stops at its `end`; sections 1 and 2 belong to the GameServer and are kept untouched. The editor shows section 0 only.
+
 | # | Column | Meaning | Values |
 |---|---|---|---|
-| 1 | Type | Item group of the jewel | usually 14 |
-| 2 | Index | Item index of the jewel | 0-511 |
+| 1 | Index | Row number, same as the server | 0, 1, 2... |
+| 2 | ItemIndex | **Absolute** item code of the jewel = `Type * 512 + Index` | e.g. `7412` = Jewel of Level (`14 244`) |
 | 3 | MinItemLevel | Minimum target item level | 0-15, `*` = any |
 | 4 | MaxItemLevel | Maximum target item level | 0-15, `*` = any |
 | 5 | MaxItemOption1 | Max skill option (0 = only items without it) | `*` = not checked |
@@ -281,17 +314,27 @@ Server counterpart: none.
 | 22 | ModelName | Model file name (in `Data/Item/`) | "name" |
 
 {% hint style="warning" %}
-The file has two header lines; the second one (starting with `#Index #ItemIndex`) is the server layout. The client file uses the first one: **two** columns `Type Index` and no `#Name` column.
+Never "fix" the second column back to the old two-column form `14 244`: the server layout is the standard. A row whose first column is 1-15 and whose second column is below 512 is still read the old way (`group * 512 + index`, with a warning in the build log), which put the model in the wrong slot and made the jewel invisible; the editor refuses such rows.
 {% endhint %}
 
 ```
-//#Type #Index #MinLvl #MaxLvl #Opt1 #Opt2 #MinOpt3 #MaxOpt3 #MinExc #MaxExc #Set #MinSock #MaxSock #Weapon #Armor #Wing #SR0 #SR1 #SR2 #SR3 #SalePrice #ModelName
-14      245    0       15      0     *     *        *        *       *       *    *        *        *       *      *     100  100  100  100  20         "Jewel181" //Jewel of Skill
-14      248    0       15      *     *     *        *        0       5       *    *        *        *       *      *     100  100  100  100  20         "Jewel184" //Jewel of Excellent
+0
+//Index  ItemIndex  MinLvl  MaxLvl  Opt1  Opt2  MinOpt3  MaxOpt3  MinExc  MaxExc  Set  MinSock  MaxSock  Weapon  Armor  Wing  SR0  SR1  SR2  SR3  SalePrice  ModelName
+  1      7413       0       15      0     *     *        *        *       *       *    *        *        *       *      *     100  100  100  100  20         "Jewel181"  //Jewel of Skill
+  4      7416       0       15      *     *     *        *        0       5       *    *        *        *       *      *     100  100  100  100  20         "Jewel184"  //Jewel of Excellent
+end
+
+1
+//Index  Level  Option1  Option2  Option3  NewOption  SetOption  SocketOption
+  1      0      1        0        0        0          0          0
+end
+
+2
+//Index  Level  Option1  Option2  Option3  NewOption  SetOption  SocketOption
 end
 ```
 
-Must match: `Data/Custom/CustomJewel.txt` section 0. Server `ItemIndex` = `Type * 512 + Index` (`14 245` = `7413`). Copy the same limits so the client and the server agree on where the jewel can be used.
+Must match: `Data/Custom/CustomJewel.txt`, byte for byte if possible. Copy the server file over the client one (or the other way round) so both sides agree on where each jewel can be used, then publish the client update.
 
 ## CustomMonster
 
@@ -529,6 +572,67 @@ end
 ```
 
 Must match: `Data/Item/ItemStack.txt` (same columns; the server writes `-1` where the client writes `*`). If they differ, the client shows a stack size the server refuses.
+
+## CustomWeatherEffect
+
+`CustomWeatherEffect.txt` - the visual weather profile: sun path and day/night, rain, snow and sand effects, wet ground and puddles, reflections on water, storms and lightning, screen tint per weather. Values can change per map, per time of day and per hour.
+
+Unlike the other files it is an **INI** file. It goes into the client data as text when you publish an update; lines starting with `;` or `#` are left out, and the text may be at most 256 KB.
+
+- `[Section]` opens a section; `key=value` sets a key. If a key appears twice in the same section, the last one wins. Section and key names ignore upper/lower case.
+- `;`, `#` or `//` after a value starts a comment.
+- Every value is a **number**. `true` or `on` do not work: the client falls back to its default. Use `1` and `0` to switch something on and off.
+
+| Section | Applies |
+|---|---|
+| `[PostProcess]` | Base, on every map. |
+| `[TOD_Night]`, `[TOD_Dawn]`, `[TOD_Noon]`, `[TOD_Dusk]` | By time of day, blended with the base (night 22h-4h, dawn peaks at 6:30, noon at 13:00, dusk at 18:30). |
+| `[Hour_N]` | At hour N (0-24, decimals allowed). With two or more hours the value is interpolated between them. An hour that sets a key beats time of day and base. |
+| `[MapN]` | Only on map N, on top of the base. Write the number without leading zeros (`[Map01]` never matches). |
+| `[MapN.TOD_Night]`, `[MapN.Hour_6]` | Only on map N, at that time of day or hour. |
+
+{% hint style="warning" %}
+A common `[Hour_N]` that sets a key beats `[MapN]` for that key, because `[MapN]` only replaces the base. To change a key per hour on one map, use `[MapN.Hour_X]`.
+{% endhint %}
+
+Main keys (the editor lists all of them with their default and description):
+
+| Key | Meaning | Code default |
+|---|---|---|
+| `WeatherEnabled` | 0 = this map ignores the server weather. Without any value the client already turns weather off on 44 maps (dungeons, events, Kalima...). | 1 |
+| `LightPath` | Sun/moon path: points `hour:azimuth:elevation` (degrees), hours increasing from 0 to 24. A malformed point is dropped silently. Only in `[PostProcess]` or `[MapN]`. | none (fixed light) |
+| `DayNight`, `NightLevel`, `NightTintR/G/B` | Night darkening, brightness and tint. | 0, 0.55, 0.78/0.84/1.00 |
+| `RainGpu`, `SnowGpu`, `SandGpu` | Rain, snow and sand particles (0 = off). | 1 |
+| `TerrainVBO` | New terrain with weather on the ground. 0 = old terrain (the client uses 0 on map 113). | 1 |
+| `PuddleScale`, `WetDarken`, `SnowGlint` | Puddles, wet ground darkening, snow sparkles. | 1, 0.35, 1 |
+| `WaterReflection`, `WaterReflectionStrength` | Character reflection on water and puddles. | 1, 0.85 |
+| `LightningEnable`, `LightningMinGap`, `LightningMaxGap` | Lightning in thunderstorms and seconds between strikes. | 1, 6, 20 |
+| `GradeEnable` and `Grade*` | Screen tint per weather (rain, storm, snow, sand, fog). | 1 |
+| `ShadowAlpha` | Character shadow strength. | 0.45 |
+
+```
+[PostProcess]
+WeatherEnabled=1             ; 0 = this map ignores the server weather
+LightPath=0:0:29.8 6:95:24.1 12:177:25.1 18:272:25.6 21:320:27.9
+DayNight=1
+NightLevel=0.55
+
+[TOD_Night]
+RainDensity=0.5
+
+[Map113]
+TerrainVBO=0
+[Map1]
+WeatherEnabled=0
+```
+
+{% hint style="info" %}
+`TextureStreaming`, `TextureUploadPerFrame`, `TextureUploadBudgetMs`, `TexturaMipWin11` and `TexturaLodBias` are in the shipped file, but the client only reads them from the developer file `Data/PostProcess/default.ini`, never from the published data. The editor marks them as "not sent to the game".
+{% endhint %}
+
+Developer mode: a `Data/PostProcess/default.ini` next to the client executable overrides this profile (and is re-read every second). Remove it before shipping.
+
+Server counterpart: none. The server only decides which weather is active; this file decides how it looks.
 
 ## CustomWing
 

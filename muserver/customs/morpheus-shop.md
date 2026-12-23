@@ -51,7 +51,13 @@ Server file: `Data/Custom/CustomMorpheusShop.txt` (about 250 KB, ~960 priced ite
 | UnlimitedCoin1..3 | Price for a permanent item | same |
 | MorpheusCreditUnlimited | Read but not used by the GameServer | keep `0` |
 
-The player chooses the coin. The server debits **only** the chosen coin and refuses the purchase if the price in that coin is `0`. The shop shows the cheapest non-zero price of each item.
+The player chooses the coin. The server debits **only** the chosen coin and refuses the purchase if the price in that coin is `0`.
+
+### Rental period (1, 7, 30 days or permanent)
+
+Every item, not only effect items, can be sold for a period. Each duration that has a price in this section becomes a button on the item card (**1 day**, **7 days**, **30 days**, **Permanent**) with its price underneath. The chosen one sets the large price, the confirmation and the Buy button. An item priced only as Unlimited shows a fixed "Permanent" label. The card starts on the permanent option when the item has one.
+
+A normal item bought for 1, 7 or 30 days is delivered as a **timed item**: it is created by the DataServer with its expiry date and disappears when the time runs out. Fill only the columns you want to sell: a `0` hides that duration.
 
 For effect items only the 1/7/30-day columns are valid: "Unlimited" is refused, and an effect item with only an Unlimited price disappears from the catalog (the GameServer log warns you at load time).
 
@@ -66,8 +72,9 @@ For effect items only the 1/7/30-day columns are valid: "Unlimited" is refused, 
 | AddCoin1..3 | Extra cost per additional-option step |
 | 380Coin1..3 | Extra cost for the +380 option |
 | ExcCoin1..3 | Extra cost for the excellent options value sent by the shop |
-| SetCoin1..3 | Extra cost for the socket value sent by the shop |
-| SocketCoin1..3 | Extra cost for the harmony value sent by the shop |
+| SetCoin1..3 | Extra cost for the ancient (set) option |
+| SocketCoin1..3 | Extra cost per socket |
+| HarmonyCoin1..3 | Extra cost for the harmony option |
 
 Each group is `Coin1 Coin2 Coin3` (WCoinC, WCoinP, GoblinPoint). The extra cost is added in the same coin the player chose for the base price. A row with all zeros means options are free (or, combined with Section 2, not allowed).
 
@@ -82,11 +89,13 @@ Each group is `Coin1 Coin2 Coin3` (WCoinC, WCoinP, GoblinPoint). The extra cost 
 | MaxAdd | Highest additional option step | `0..7` |
 | Max380 | +380 allowed | `0` no, `1` yes |
 | MaxExcellent | How many excellent options at most | `0..6` |
-| MaxSetItem | **Used as the maximum number of filled sockets** | `0..5` |
-| MaxSocket | **Used as the harmony switch**: `0` = no harmony, any other value = harmony allowed | |
+| MaxSetItem | Ancient (set) option allowed | `0` no, `1` yes |
+| MaxSocket | Maximum number of filled sockets | `0..5` |
+| MaxHarmony | Harmony option allowed | `0` no, `1` yes |
+| Durability | Durability / quantity delivered. `0` = the item's default (what `/make` gives). For Blood Castle, Devil Square and Kalima tickets the durability is the number of entries. | `0..255`, optional: a row with 11 columns counts as `0` |
 
-{% hint style="warning" %}
-The last two column names in the file header are historical. The server uses `MaxSetItem` as the socket count limit and `MaxSocket` as the harmony on/off. Follow this table, not the header names.
+{% hint style="info" %}
+`Durability` is optional on each row: the GameServer reads it only when the row has a 12th column, so an older file keeps working. Before this column existed the shop delivered every item with durability 255, which gave 255 entries per ticket.
 {% endhint %}
 
 ### Section 3 - Item discount rate
@@ -105,10 +114,22 @@ The discount is read and sent to the shop window with the catalog, but in the cu
 | ItemMin | `0` together with ItemMax `0` = global text; otherwise the item it applies to | |
 | ItemMax | same | |
 | Lang | Language code | `en`, `pt`, ... |
-| Key | Text key | global: `currency_wcoinC`, `currency_wcoinP`, `currency_goblin`, `ui_buy_button`, `ui_close_button`, `ui_storage_tab`, `ui_gift_tab`, `ui_use_button`, `ui_recharge`, `ui_activate_button`, `ui_effect_ok_title`, `ui_dur_1`... ; per item: `name`, `desc`, `category`, `banner` |
+| Key | Text key | global: `currency_wcoinC`, `currency_wcoinP`, `currency_goblin`, `ui_buy_button`, `ui_close_button`, `ui_storage_tab`, `ui_gift_tab`, `ui_use_button`, `ui_recharge`, `ui_activate_button`, `ui_effect_ok_title`, `ui_dur_1`..., `cat_0` to `cat_14` (category names); per item: `name`, `desc`, `category`, `banner` |
 | "Value" | Text, in quotes | `{name}` and `{dur}` placeholders are allowed in the effect messages |
 
 If a key is missing in the player's language, the client falls back to `en`.
+
+#### Category names
+
+The name of each category (tab) of the shop comes from the global keys `cat_0` to `cat_14` of this section, one per language. The number is the client file's `ItemGroup`. With no line for a category, the shop shows its built-in English name. Texts in this section apply even to items without a price range, and `/reload custom` changes them without a client update.
+
+```
+4
+0	0	"en"	"cat_0"	"Swords"
+0	0	"pt"	"cat_0"	"Espadas"
+0	0	"en"	"cat_13"	"Seal/Pets"
+end
+```
 
 ### Client file - `CustomMorpheusShop.txt`
 
@@ -138,8 +159,8 @@ end
 end
 
 2
-//Range        MaxLevel MaxLucky MaxSkill MaxAdd Max380 MaxExc MaxSetItem(=sockets) MaxSocket(=harmony)
-0000  2596     15       1        1        7      0      6      0                    0   //weapons
+//Range        MaxLevel MaxLucky MaxSkill MaxAdd Max380 MaxExc MaxSetItem MaxSocket MaxHarmony
+0000  2596     15       1        1        7      0      6      0          0         0          //weapons
 end
 
 3
@@ -174,7 +195,7 @@ None. The shop is opened from the client interface.
 - An item must be listed in the client file **and** priced in the server file. Editing only one side makes items disappear or show without price.
 - A price of `0` in a coin column means "not sold in that coin". An item with all zero prices does not appear.
 - Effect items (Type 2 in `Effect.txt`) need 1/7/30-day prices; Unlimited is refused.
-- `MaxSetItem` = socket count and `MaxSocket` = harmony (see Section 2). Leaving `MaxSocket` at `0` blocks harmony on that range.
+- Section 2 columns mean what their names say: `MaxSetItem` = ancient on/off, `MaxSocket` = socket count, `MaxHarmony` = harmony on/off. A file written for an older GameServer that used `MaxSetItem` as the socket count and `MaxSocket` as harmony must be corrected. Socket and harmony together on one item are refused.
 - Section 3 discounts are currently not applied (neither displayed nor charged).
 - Ranges are checked in file order; put specific ranges before broad ones.
 - The client list is part of the client data: changing it requires publishing a client update from the Client Hub.

@@ -98,7 +98,7 @@ Apply with **Reload Custom** on the [Dashboard](../dashboard/services-and-reload
 {% step %}
 ### Add the client item entry (Item.bmd)
 
-**Client Hub → Client Files → Item.bmd**, filter **Wings**: **Duplicate** a similar wing (or **+ New item**), set `12` / `450`, **Item name** `Wings of Morpheus`, **Size** 4 × 3, the same **Defense**, **Character level** 400 and the same classes as the server row. Save every language.
+**Client Hub → Client Files → Item.bmd**, filter **Wings**: **Duplicate** a similar wing (or **+ New item**), set **ID** `12` / **Idx** `450` in the **Identity** tab, **Item name** `Wings of Morpheus`, **Size** 4 × 3, the same **Defense**, **Character level** 400 and the same classes as the server row. Save every language.
 {% endstep %}
 
 {% step %}

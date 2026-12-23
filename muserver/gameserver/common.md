@@ -36,6 +36,7 @@ INI format, one section `[GameServerInfo]`. See [GameServer overview](README.md#
 | `ServerName` | (empty) | text | Name of this GameServer, shown in its window and logs. **Restart.** |
 | `ServerCode` | 0 | 0 to 199 | Code of this GameServer. Must match its row in `ConnectServer/Data/ServerList.dat` (group × 20 + code) and in `Data/MapServerInfo.dat`. **Restart.** |
 | `ServerLock` | 0 | 0 to 3 | Minimum account level allowed to log in. `0` = everyone, `1` = VIP 1 and above, `2` = VIP 2 and above, `3` = VIP 3 only. |
+| `ServerCheckConnectMember` | 0 | 0, 1 | `1` = only the accounts listed in `MuServer/Data/ConnectMember.txt` can enter this GameServer (login and server change). Other accounts are refused with code `0x14` and the client shows that the room is restricted to authorized accounts. The list is read at startup and on `/reload common`; a missing or empty list lets **nobody** in. `0` = the file is not read. See [Restricted room](restricted-room.md). |
 | `ServerPort` | 0 | 1 to 65535 | TCP port players connect to. Must match `ServerPort` in `ServerList.dat`. **Restart.** |
 | `ServerVersion` | (empty) | `X.XX.XX` | Client version this server accepts. Must match your client. **Restart.** |
 | `ServerSerial` | (empty) | 16 characters | Client serial this server accepts. Must match your client. Keep it private. **Restart.** |
@@ -137,7 +138,8 @@ Checks skill usage speed against the limits in `Data/Hack/HackSkillCheck.txt` (s
 |---|---|---|---|
 | `MaxItemOption` | 0 | 1 to 7 | Highest "additional option" (+4 per step) an item can reach with Jewel of Life and drops. `4` = +16, `7` = +28. |
 | `MaxIpConnection` | 0 | 1 and up | Maximum simultaneous connections from one IP to this GameServer. **0 refuses every connection.** Keep it high: shared Wi-Fi, mobile carriers and browser play (relay) put many players behind one IP. |
-| `MaxHWIDConnection` | 0 | 1 and up | Maximum simultaneous connections from one device (hardware ID). **0 refuses every connection.** |
+| `MaxHWIDConnection` | 0 | 0 and up | Maximum simultaneous accounts from one device (hardware ID) on this GameServer. `0` = no limit. Characters left in `/offattack`, `/offstore` or the offline helper **count** as a session of that device, also after they are resumed following a restart. When the limit is full, the owner can still log in to the account that is offline on that device (it replaces the offline session); any other account is refused with code `0x13` (the client says the session limit of this device was reached), and the refusal is logged in red as `[HWID] login recusado`. A `/reload common` applies the new value to players already online. For a limit across **all** GameServers, see [JoinServer](../servers/joinserver.md#joinserverinfo). |
+| `RequireHardwareId` | 1 | 0, 1 | `1` = refuse clients that do not send a valid device ID (old or modified clients); they get code `6`. The shipped file has `0`. |
 | `PersonalCodeCheck` | 0 | 0, 1 | `1` = deleting a character and guild master actions (kicking members, disbanding) require the account's personal code. `0` = any code is accepted. |
 | `SetItemAcceptHarmonySwitch` | 0 | 0, 1 | `1` = ancient (set) items can receive Jewel of Harmony options. |
 | `SetLuckyReleaseLock` | 0 | 0, 1 | `1` = lucky items can be traded, stored in the warehouse and receive custom jewels. `0` = they are locked to the character. |
@@ -236,10 +238,17 @@ The NPC Elf Soldier gives a free damage and defense buff to low players.
 
 | Key | Default | Values | Description |
 |---|---|---|---|
+| `ElfBufferQuestEnable` | 1 | 0, 1 | `1` = talking to the Elf Soldier opens its window: the buff button **and** the Elf Soldier quests of Quest World. `0` = the buff is given directly, with no window. The shipped file has `0`. |
 | `ElfBufferMaxLevel_AL0..3` | 0 | level | Highest level that can still receive the buff. |
 | `ElfBufferMaxReset_AL0..3` | 0 | resets | Highest reset count that can still receive the buff. |
 | `ElfBufferDamageConstA` / `ElfBufferDamageConstB` | 0 / 0 | number | Damage bonus = A + level / B. |
 | `ElfBufferDefenseConstA` / `ElfBufferDefenseConstB` | 0 / 0 | number | Defense bonus = A + level / B. |
+
+`ConstB = 0` turns off the level part: the bonus is only `ConstA`.
+
+{% hint style="warning" %}
+With `ElfBufferQuestEnable = 0` the whole Elf Soldier quest line is unreachable, and a quest already accepted from him cannot be turned in while the key stays at `0`. Use `0` only if you do not use those quests.
+{% endhint %}
 
 ## Experience Settings
 
@@ -495,6 +504,15 @@ Extra life based on master resets.
 | `OnlineGmSwitch` | 0 | 0, 1 | `1` = announce when a GM logs in. |
 | `OnlineUserSwitch` | 0 | 0, 1 | `1` = announce when a player logs in. |
 
+## Beta Mode
+
+Records which accounts entered the game during a beta phase. On every entry into the world the GameServer sends the account and the phase to the DataServer, which keeps one row per account and phase in the `MorpheusBetaMode` table: the first entry (`DateBegin`) and the last one (`DateEnd`). Use it to reward beta testers later. See [DataServer](../servers/dataserver.md#beta-mode-table).
+
+| Key | Default | Values | Description |
+|---|---|---|---|
+| `BetaModeSwitch` | 0 | 0, 1 | `1` = record entries. |
+| `BetaModeTypeID` | 1 | 1, 2 | Phase being recorded: `1` = Beta 1, `2` = Beta 2. Any other value turns the feature off, with a warning in the GameServer log. |
+
 ## Disable exp message (Premium)
 
 | Key | Default | Values | Description |
@@ -572,7 +590,6 @@ The server also reads these keys. Add them to `[GameServerInfo]` if you need the
 
 | Key | Default | Values | Description |
 |---|---|---|---|
-| `RequireHardwareId` | 1 | 0, 1 | Same as in `ConnectServer.ini`, applied at the GameServer: `1` = refuse clients without a valid hardware ID. |
 | `PartyGeneralExperience6..10`, `PartySpecialExperience6..10` | 0 | percent | Party bonus for 6 to 10 members (see Party Settings). |
 | `ALQLevelUpPoint` | 1 | points | Level-up points of the Alchemist class (newer clients only). |
 

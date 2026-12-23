@@ -16,7 +16,7 @@ One line per command, then `end`. Every requirement column has **four** values: 
 
 | Column | Values | Meaning |
 |---|---|---|
-| `Index` | 0–87 | **Which function** the line controls. Fixed by the server: never renumber lines. |
+| `Index` | 0–90 | **Which function** the line controls. Fixed by the server: never renumber lines. |
 | `Command` | `"/text"` | What players type. You **can** rename it (e.g. `"/bau"` → `"/ware"`). Case-insensitive. |
 | `Enable` ×4 | 0 / 1 | `1` = enabled for that account level. |
 | `Money` ×4 | Zen | Zen charged per use. `0` = free. |
@@ -71,7 +71,7 @@ Free accounts can't use it; Bronze pays 5M Zen, Silver 3M, Gold 1M; one use per 
 | 15 | `/trace <name>` | on | Admin | Bring a player to you. |
 | 16 | `/disconnect <name>` | on | Admin | Disconnect a player. |
 | 17 | `/fireworks` | on | Admin | Fireworks at your position. |
-| 18 | `/make <group> <item> <level> <skill> <luck> <option> <exc> <set> <socket>` | on | Admin | Create an item in your inventory. |
+| 18 | `/make <group> <item> <level> <skill> <luck> <option> <exc> <set> <socket> [harmOption harmLevel]` | on | Admin | Create an item in your inventory. The two optional numbers at the end add a Jewel of Harmony (yellow) option, see [Harmony with /make](#harmony-with-make-and-makeset). |
 | 19 | `/skin <name> <skin>` | on | Admin | Change a player's appearance (monster skin). |
 | 20 | `/setmoney <name> <value>` | on | Admin | Set a player's Zen. |
 | 21 | `/notice <msg>` | on | Admin | Notice to all servers. |
@@ -99,7 +99,7 @@ Free accounts can't use it; Bronze pays 5M Zen, Silver 3M, Gold 1M; one use per 
 | 43 | `/pegapega` | on | Admin | Start [Run and Catch](../events/run-and-catch.md). |
 | 44 | `/queroir` | on | All | Join Run and Catch. |
 | 45 | `/escesc` | on | Admin | Start [Hide and Seek](../events/hide-and-seek.md). |
-| 46 | `/makeset <item> <level> <skill> <luck> <option> <exc> <set> <socket>` | on | Admin | Create a full armor set. |
+| 46 | `/makeset <item> <level> <skill> <luck> <option> <exc> <set> <socket> [harmOption harmLevel]` | on | Admin | Create a full armor set (helm, armor, pants, gloves and boots). Accepts the same optional harmony numbers as `/make`. |
 | 47 | `/drop <group> <item> <level> <skill> <luck> <option> <exc> <set> <socket>` | on | Admin | Drop an item on the ground. |
 | 48 | `/quest` | on | All | [Custom Quest](../customs/custom-quest.md) progress / turn-in. |
 | 49 | `/presente` | off | Admin | Gift system command. |
@@ -141,6 +141,9 @@ Free accounts can't use it; Bronze pays 5M Zen, Silver 3M, Gold 1M; one use per 
 | 85 | `/mapset` | on | Admin | Reserved: no function in this version. |
 | 86 | `/mtstart` | on | Admin | Start the [Morpheus Tournament](../events/morpheus-tournament.md). |
 | 87 | `/mtwin <1\|2>` | on | Admin | Decide a stopped tournament fight (when `BothAbsentAction = 2`). |
+| 88 | `/autopot` | on | All | Turn automatic potions on or off for the character (all potion types, used by the client). The Zen/coin cost and the `Delay` apply only when turning it **on**; turning it off is free. |
+| 89 | `/clima <type> [seconds] [strength]` | on | Admin | Force the weather of the map you are on. Also `/clima lista`. See [/clima](#clima-weather) and [Weather](../customs/weather.md). |
+| 90 | `/cosmetic` | on | Admin | Open the [Cosmetic Shop](../customs/cosmetic-shop.md) panel. GMs can also grant an item for free with `/cosmetic give <name> <kind> <id>` (kind `1` = skin, `2` = rune) and see the shop state with `/cosmetic info`. |
 
 ### Reload types
 
@@ -154,6 +157,8 @@ Free accounts can't use it; Bronze pays 5M Zen, Silver 3M, Gold 1M; one use per 
 | `command` | `Command.txt`, `GameServerInfo - Command.dat` |
 | `common` | `GameServerInfo - Common.dat`, `Effect.txt`, `MapManager.txt`, `MapServerInfo.dat`, languages, `Mining.txt` |
 | `custom` | `GameServerInfo - Custom.dat` and `Custom/` files (also `ItemValueTrade.txt`) |
+| `weather` (or `clima`) | The weather schedule: `Custom/CustomWeatherEffect.txt`, or `Weather.ini` when that table is missing (see [Weather](../customs/weather.md)). Also reloaded by `/reload common`. |
+| `cosmetic` (or `loja`) | The [Cosmetic Shop](../customs/cosmetic-shop.md) files in `Custom/Cosmetic/` |
 | `event` | `GameServerInfo - Event.dat` and `Event/` files |
 | `eventitembag` | `EventItemBagManager.txt` and `EventItemBag/` |
 | `hack` | Hack settings, `HackPacketCheck.txt`, `HackSkillCheck.txt` |
@@ -169,6 +174,42 @@ Free accounts can't use it; Bronze pays 5M Zen, Silver 3M, Gold 1M; one use per 
 | `util` | `Util/` files |
 | `bots` | Bot buffer files |
 | `all` | Everything above **except** `item` and `terrain` |
+
+### Harmony with /make and /makeset
+
+Two optional numbers at the end of `/make` and `/makeset` add a Jewel of Harmony option:
+
+| Number | Meaning |
+|---|---|
+| `harmOption` | The harmony option: its line in `JewelOfHarmonyOption.txt` for the item kind (weapon, staff or armor). `1` to `15`. `0` or missing = no harmony. |
+| `harmLevel` | The level of that option, `0` to `15`. |
+
+Without the two numbers the item is created as before. Example: an excellent item of group 0, index 19, +15 with skill, luck, +28 and full excellent, plus harmony option 1 at level 13:
+
+```
+/make 0 19 15 1 1 7 63 0 0 1 13
+```
+
+### /clima (weather)
+
+GM only, acts on the map you are standing on.
+
+```
+/clima <type> [seconds] [strength]
+/clima lista
+```
+
+| Type | Weather |
+|---|---|
+| `limpo` (`clear`) | Clear sky, ends the current weather |
+| `chuva` (`rain`) | Rain |
+| `neve` (`snow`) | Snow |
+| `tempestade` (`storm`, `trovoada`, `thunder`, `raios`) | Heavy rain with lightning |
+| `areia` (`sand`) | Sandstorm |
+| `nevasca` (`blizzard`) | Snow with wind and fog |
+| `nevoa` (`neblina`, `fog`) | Fog |
+
+`seconds` defaults to 300 and `strength` (percent) to 70. `/clima lista` shows the game clock and every map that has a weather schedule or active weather, with the time left and the next scheduled change. The weather schedule itself is configured in the files described on the [Weather](../customs/weather.md) page.
 
 ## Rules & pitfalls
 
