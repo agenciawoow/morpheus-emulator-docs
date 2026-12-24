@@ -143,7 +143,7 @@ Free accounts can't use it; Bronze pays 5M Zen, Silver 3M, Gold 1M; one use per 
 | 87 | `/mtwin <1\|2>` | on | Admin | Decide a stopped tournament fight (when `BothAbsentAction = 2`). |
 | 88 | `/autopot` | on | All | Turn automatic potions on or off for the character (all potion types, used by the client). The Zen/coin cost and the `Delay` apply only when turning it **on**; turning it off is free. |
 | 89 | `/clima <type> [seconds] [strength]` | on | Admin | Force the weather of the map you are on. Also `/clima lista`. See [/clima](#clima-weather) and [Weather](../customs/weather.md). |
-| 90 | `/cosmetic` | on | Admin | Open the [Cosmetic Shop](../customs/cosmetic-shop.md) panel. GMs can also grant an item for free with `/cosmetic give <name> <kind> <id>` (kind `1` = skin, `2` = rune) and see the shop state with `/cosmetic info`. |
+| 90 | `/cosmetic` | on | All | Open the [Cosmetic Shop](../customs/cosmetic-shop.md) panel. GMs can also grant an item for free with `/cosmetic give <name> <kind> <id>` (kind `1` = skin, `2` = rune) and see the shop state with `/cosmetic info`. |
 
 ### Reload types
 

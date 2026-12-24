@@ -24,7 +24,7 @@ Both halves ship **on** in the release of 22/12/2026.
 | `GameServerInfo - Custom.dat` | `RuneOnlySafezoneSwitch` | `0` | `1` = runes are only **drawn** inside safe zones. Visual only: bonuses still apply everywhere. |
 | Client settings (GetMainInfo `MainInfo.ini`), section `[CosmeticShop]` | `Enable` | `1` | Client half. The catalog goes into `morph.pak` only with this on. Without it the menu item does not appear. |
 | `Data/Hack/HackPacketCheck.txt` | row `217` | `217  *  0  0  0  0` | Lets the client send the shop packets. Without it the shop stays silent. |
-| `Data/Command.txt` | line `90` | `"/cosmetic"` | Admin command (see [Commands related](#commands-related)). |
+| `Data/Command.txt` | line `90` | `"/cosmetic"` | Opens the shop for every player; `give` is GM only (see [Commands related](#commands-related)). |
 
 ### Install order
 
@@ -47,7 +47,7 @@ RuneOnlySafezoneSwitch          = 0
 6. Add this line to `Data/Command.txt` after line 89 (`/clima`), before `end`:
 
 ```
-	90       "/cosmetic"		1	1	1	1			0	0	0	0			0	0	0	0			0	0	0	0			0	0	0	0			0	0	0	0		0	2		0	0	0	//cosmetic			- Cosmetic Shop: opens the panel; give <name> <kind> <id> grants for free (GM only)
+	90       "/cosmetic"		1	1	1	1			0	0	0	0			0	0	0	0			0	0	0	0			0	0	0	0			0	0	0	0		0	0		0	0	0	//cosmetic			- Cosmetic Shop: opens the panel; give <name> <kind> <id> grants for free (GM only)
 ```
 
 7. Check `Data/Hack/HackPacketCheck.txt`: the row with `Index` 217 must have `*` in the `Value` column.
@@ -284,7 +284,7 @@ Skin and rune names are shown as written: translate them in these files if your 
 | `/cosmetic info` | as set in `Command.txt` | Shows whether the shop is on and how many players have state loaded. |
 | `/reload cosmetic` (or `/reload loja`) | admin | Reloads only `Data/Custom/Cosmetic/`. |
 
-The shipped `Command.txt` line has `GameMaster = 2`, so **only admins can type `/cosmetic`**. Players open the shop from the menu. To let everyone open it by chat, set that column to `0`: `give` still checks for GM authority.
+The shipped `Command.txt` line has `GameMaster = 0`, so **every player can type `/cosmetic`** to open the shop. `give` still checks for GM authority in the server code. With `GameMaster = 2` only admins can use the command, and everyone else gets "You do not have permission" instead of the shop.
 
 Admin queries (database):
 
