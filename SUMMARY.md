@@ -49,6 +49,7 @@
 * [Server logs](dashboard/server-logs.md)
 * [Security](dashboard/security.md)
 * [AI assistant](dashboard/ai-assistant.md)
+* [Connect your AI agent](dashboard/ai-agents.md)
 * [WHMCS provisioning](dashboard/whmcs-provisioning.md)
 * [Dashboard FAQ](dashboard/faq.md)
 
