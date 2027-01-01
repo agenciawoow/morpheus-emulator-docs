@@ -81,6 +81,21 @@ After you approve, the file is saved and the previous version stays in the file 
 
 A proposal shows **Out of date** when the file changed after the agent read it. Ask the agent to propose again.
 
+## Using your own AI key in the dashboard chat
+
+If you prefer to talk to the AI inside the dashboard instead of a terminal agent, add your own API key from **OpenAI**, **Anthropic** or **Google**. The dashboard chat then uses the model you choose and can propose changes, which you approve in **Proposals** like any other.
+
+1. Create an API key in your provider's console.
+2. Open **AI and agents** › **AI model**.
+3. Choose the provider, paste the key and click **Check**. The panel confirms the key with the provider and lists the models it can use.
+4. Choose a model and click **Save**.
+
+What you should know before saving:
+
+* Your questions and the content of the files the AI reads are sent to the provider you chose. IPs, passwords, ports, accounts and `morpheus.dat` are removed first.
+* Usage is billed by the provider to the account of your key.
+* The key is stored encrypted and is never shown again. Click **Remove the key** to go back to the built-in model, which answers questions and points out errors but does not propose changes.
+
 ## Revoking access
 
 In **Connections**, click **Revoke** next to a connection. The agent loses access immediately. Revoke a connection whenever a token may have been exposed.
