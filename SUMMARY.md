@@ -183,6 +183,7 @@
   * [Messages, commands and configuration](lua/functions-messages.md)
 * [Database (SQL)](lua/sql.md)
 * [Morpheus extras](lua/morpheus-extras.md)
+* [Limits](lua/limits.md)
 * [Examples](lua/examples.md)
 * [Running ready-made scripts](lua/migrating-scripts.md)
 

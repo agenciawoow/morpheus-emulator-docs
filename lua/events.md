@@ -12,7 +12,7 @@ end
 BridgeFunctionAttach("OnCharacterEntry", "MyScript_OnEntry")
 ```
 
-There are 44 events: 32 standard ones, with the same names and arguments used by Matrix-style scripts, and 12 added by Morpheus.
+There are 48 events: 32 standard ones, with the same names and arguments used by Matrix-style scripts, and 16 added by Morpheus.
 
 ## BridgeFunctionAttach
 
@@ -70,6 +70,7 @@ See [GameServerInfo - Lua](../muserver/gameserver/lua.md).
 * `aIndex` and `bIndex` are object indexes. Use them with the [functions](functions.md) (`GetObjectName(aIndex)`...).
 * Text that comes from the game (chat, commands, names) arrives exactly as the server holds it, with no conversion.
 * A script may change the world inside an event. After `OnCheckItemUse`, `OnUserItemUse`, `OnUserItemDrop` and `OnCheckItemSell` the server checks the item again: if the script removed it, the action is cancelled.
+* `OnBattlePassLevelUp`, `OnLimitBreak`, `OnCosmeticPurchase` and `OnShopPurchase` are never called on the spot. They go to a queue and are delivered up to 0.1 second later. See [Delivery of these four events](#delivery-of-these-four-events).
 * `OnUserWalk`, `OnUserDamage`, `OnUserExperience` and `OnMonsterSpawn` fire very often. Keep those handlers short and never run a synchronous SQL query inside them.
 
 ## Quick reference
@@ -120,6 +121,10 @@ See [GameServerInfo - Lua](../muserver/gameserver/lua.md).
 | [`OnGuildLeave(aIndex, GuildName, MemberName)`](#onguildleave) | not used | |
 | [`OnGuildDestroy(aIndex, GuildName)`](#onguilddestroy) | not used | |
 | [`OnMonsterSpawn(aIndex, Class, Map)`](#onmonsterspawn) | not used | |
+| [`OnBattlePassLevelUp(aIndex, Level)`](#onbattlepasslevelup) | not used | |
+| [`OnLimitBreak(aIndex, Duration, Power)`](#onlimitbreak) | not used | |
+| [`OnCosmeticPurchase(aIndex, Kind, Id)`](#oncosmeticpurchase) | not used | |
+| [`OnShopPurchase(aIndex, ItemIndex, DurationType, Coin, Price)`](#onshoppurchase) | not used | |
 
 ---
 
@@ -250,7 +255,7 @@ The server is about to give PK status to a player who killed another player.
 A dead player is about to come back to life, before the respawn place is chosen.
 
 * `aIndex`: player index. `KillerType`: how the player died, see [Killer types](#killer-types).
-* **Notes (partial):** a kill by another player outside a duel or guild war arrives as `0`, the same value as a kill by a monster.
+* **Notes:** a fall in Chaos Castle and a kill made by a script (`KillPlayer`) count as `0`. A death with no registered killer (poison, reflected damage, the end of an event) repeats the type of the character's previous death.
 
 ### OnMonsterDie
 
@@ -270,7 +275,7 @@ A dead monster is about to drop an item or zen.
 * `aIndex`: the monster. `bIndex`: the player who dealt the most damage. `Map`, `MapX`, `MapY`: where the monster died.
 * `ItemIndex`: index of the item about to drop, or `-1` when the drop is zen. `Money`: amount of zen, or `-1` when the drop is an item.
 * **Return:** `1` = cancels this drop. `0` = drops normally (default).
-* **Notes (partial):** it covers the common drop: the item drawn from the monster drop table and the zen. Drops from EventItemBag, `ItemDrop.txt`, quests, set items and events do not pass here. When the monster drops nothing, the event does not fire.
+* **Notes (partial):** it covers the drop of [`ItemDrop.txt`](../muserver/data/item-drop.md) and the common drop (the item drawn from the monster drop table, and the zen). Cancelling an item of `ItemDrop.txt` ends the drop of that monster: the common drop does not draw another item in its place. Event item bags (EventItemBag), quest drops and the drops of events and invasions do not pass here. When the monster drops nothing, the event does not fire.
 
 **Items**
 
@@ -419,15 +424,15 @@ A command from `Command.txt`, built-in or handled by a script, was executed and 
 
 `OnResetCommand(aIndex)`
 
-A player completed a reset: the reset was applied, the rewards delivered and the character data resent. It covers `/reset` and the automatic reset.
+A player completed a reset: the reset was applied, the rewards delivered and the character data resent. It covers `/reset`, the automatic reset and a reset asked through an NPC (custom NPC command): all of them go through the same command.
 
-* **Notes:** a reset made through the reset NPC bot does not fire it.
+* `aIndex`: player index.
 
 ### OnMasterResetCommand
 
 `OnMasterResetCommand(aIndex)`
 
-The same, for the master reset.
+The same, for the master reset, with the same coverage.
 
 **Movement and combat**
 
@@ -507,7 +512,7 @@ The answer of a `SQLAsyncQuery`. See [Database (SQL)](sql.md#asynchronous-querie
 
 ## Morpheus events
 
-These 12 events do not exist in Matrix-style servers.
+These 16 events do not exist in Matrix-style servers.
 
 ### OnMinuteTick
 
@@ -618,6 +623,75 @@ A monster or NPC was created, or a dead monster came back.
 * `aIndex`: the monster. `Class`: monster number. `Map`: map number.
 * **Notes:** it fires for every monster of the server, including the ones created at start-up (once for each line of the spawn file), by events and by scripts. Keep the handler very short. For some monsters created by events the final position is set right after the event.
 
+**Morpheus systems**
+
+### OnBattlePassLevelUp
+
+`OnBattlePassLevelUp(aIndex, Level)`
+
+The [Battle Pass](../muserver/customs/battle-pass.md) level of a player went up.
+
+* `aIndex`: player index. `Level`: the new Battle Pass level.
+* **Notes:** it fires once for each XP credit, with the final level, even when that credit raised several levels at once. See [Delivery of these four events](#delivery-of-these-four-events).
+
+```lua
+function Pass_OnLevelUp(aIndex, level)
+    if GetObjectConnected(aIndex) ~= 3 then
+        return                      -- the player already left
+    end
+    if level % 10 == 0 then
+        NoticeSendToAll(1, GetObjectName(aIndex) .. " reached Battle Pass level " .. level .. "!")
+    end
+end
+
+BridgeFunctionAttach("OnBattlePassLevelUp", "Pass_OnLevelUp")
+```
+
+### OnLimitBreak
+
+`OnLimitBreak(aIndex, Duration, Power)`
+
+A player activated the [Limit Breaker](../muserver/customs/limit-breaker.md).
+
+* `aIndex`: player index. `Duration`: seconds the activation lasts. `Power`: power of the activation, in percent.
+* **Notes:** to read the state later use the [Limit Breaker functions](morpheus-extras.md#limit-breaker). See [Delivery of these four events](#delivery-of-these-four-events).
+
+### OnCosmeticPurchase
+
+`OnCosmeticPurchase(aIndex, Kind, Id)`
+
+A player bought a skin or a rune in the [Cosmetic Shop](../muserver/customs/cosmetic-shop.md), and the purchase was charged.
+
+* `aIndex`: player index. `Kind`: `1` = skin, `2` = rune. `Id`: id of the cosmetic, 1 to 64.
+* **Notes:** a cosmetic given for free (Battle Pass reward, GM command, `CosmeticGive`) does not fire it. See [Delivery of these four events](#delivery-of-these-four-events).
+
+### OnShopPurchase
+
+`OnShopPurchase(aIndex, ItemIndex, DurationType, Coin, Price)`
+
+A purchase in the [Morpheus Shop](../muserver/customs/morpheus-shop.md) was charged. It covers the three kinds of purchase: an effect (seal or scroll), an item with an expiry time and a permanent item.
+
+* `aIndex`: player index. `ItemIndex`: index of the item bought (`group * 512 + number`). `DurationType` and `Coin`: see [Shop purchase values](#shop-purchase-values). `Price`: the amount charged.
+* **Notes:** for an item with an expiry time, the item is still being created when the event arrives and reaches the inventory a moment later. See [Delivery of these four events](#delivery-of-these-four-events).
+
+```lua
+local COIN_NAME = { [1] = "WCoinC", [2] = "WCoinP", [3] = "GoblinPoint" }
+
+function Shop_OnPurchase(aIndex, itemIndex, durationType, coin, price)
+    LogPrint("[Shop] index " .. aIndex .. " bought item " .. itemIndex
+        .. " for " .. price .. " " .. (COIN_NAME[coin] or "?"))
+end
+
+BridgeFunctionAttach("OnShopPurchase", "Shop_OnPurchase")
+```
+
+### Delivery of these four events
+
+`OnBattlePassLevelUp`, `OnLimitBreak`, `OnCosmeticPurchase` and `OnShopPurchase` have no return value and are never called on the spot. The server puts them in a queue and delivers them up to 0.1 second later.
+
+* The player may already have left when the event arrives. In that case the reading functions return the neutral value (`0`, `""`) and actions do nothing. Check `GetObjectConnected(aIndex) == 3` before rewarding.
+* With more than 2000 events waiting in the queue, new ones are dropped and a warning goes to the log.
+
 ---
 
 ## Value tables
@@ -683,14 +757,33 @@ local triple = (flag & 256) ~= 0
 
 ### Killer types
 
-`KillerType` of `OnUserRespawn`, as this server reports it.
+`KillerType` of `OnUserRespawn`.
 
-| Value | The player died... |
+| Value | The player was killed... |
 |---|---|
-| 0 | by a monster, or by another player outside a duel or guild war |
-| 1 | in Chaos Castle |
+| 0 | by a monster or by the environment (a fall in Chaos Castle and `KillPlayer` included) |
+| 1 | by another player |
 | 2 | in a guild war |
 | 3 | in a duel |
+
+A death with no registered killer (poison, reflected damage, the end of an event) repeats the value of the character's previous death.
+
+### Shop purchase values
+
+`DurationType` and `Coin` of `OnShopPurchase`.
+
+| `DurationType` | The item lasts |
+|---|---|
+| 1 | 1 day |
+| 2 | 7 days |
+| 3 | 30 days |
+| 4 | forever (permanent) |
+
+| `Coin` | Paid with |
+|---|---|
+| 1 | WCoinC |
+| 2 | WCoinP |
+| 3 | GoblinPoint |
 
 ### Potions covered by OnPotionInfinite
 

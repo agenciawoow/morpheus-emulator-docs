@@ -188,9 +188,26 @@ end
 | `SetObjectPKTimer(aIndex, value)` | 1 / 0 | Sets the PK timer. |
 | `PKLevelSend(aIndex, pkLevel)` | 1 / 0 | Sends a PK level to the client. |
 | `SetObjectChatLimitTime(aIndex, seconds)` | 1 / 0 | **Partial.** Mutes the player. The server counts the mute in minutes: the seconds are rounded up. |
+| `SetObjectSkillBlockTime(aIndex, skill, ms)` | 1 / 0 | **Partial.** Blocks one skill of the player for `ms` milliseconds. See below. |
 | `UserSetAccountLevel(aIndex, level, seconds)` | 1 / 0 | Sets the account (VIP) level, 0 to 3, for that many seconds. The change appears on the player a moment later, when the JoinServer answers. See also `VipSet` in [Morpheus extras](morpheus-extras.md#vip). |
 | `UserDisconnect(aIndex)` | 1 / 0 | Disconnects the player: asks the client to close now and forces the connection down about 2 seconds later. An offline-mode character is closed in about 5 seconds. |
 | `UserGameLogout(aIndex, type)` | 1 / 0 | Logs the player out: `0` close the game, `1` character selection, `2` server selection. Refused (`0`) during a trade, with the warehouse or Chaos Machine open, and right after PvP. |
+
+`SetObjectSkillBlockTime`:
+
+* `skill` is the skill index of the server (the number in the first column of `Skill.txt`). An unknown skill returns `0`.
+* `ms` is in **milliseconds**, up to 86,400,000 (24 hours). A longer time is cut to 24 hours.
+* A time of `0` or less, or left out, **removes** the block of that skill.
+* While blocked, the skill simply does not come out, the same way as a skill that is still in cooldown.
+* The block lasts for the session of the character and is removed by `/reload lua`. Up to 32 skills can be blocked per player; beyond that the call returns `0`.
+
+```lua
+-- no Teleport (skill 6) for 30 seconds
+SetObjectSkillBlockTime(aIndex, 6, 30 * 1000)
+
+-- lift the block
+SetObjectSkillBlockTime(aIndex, 6)
+```
 
 ### Attributes and client updates
 

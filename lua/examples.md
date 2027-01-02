@@ -499,5 +499,5 @@ Change `MAP`, `CENTER_X` and `CENTER_Y` to a walkable place of your server, and 
 
 * [Events](events.md): every moment a script can react to.
 * [Functions](functions.md): everything a script can call.
-* [Morpheus extras](morpheus-extras.md): timers, Storage, JSON, Battle Pass, VIP and cosmetics.
+* [Morpheus extras](morpheus-extras.md): timers, Storage, JSON, Battle Pass, VIP, cosmetics and Limit Breaker.
 * [Database (SQL)](sql.md): reading and writing your own tables.

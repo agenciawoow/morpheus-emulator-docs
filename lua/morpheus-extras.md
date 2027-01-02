@@ -1,6 +1,6 @@
 # Morpheus extras
 
-Functions that only Morpheus has: timers, a storage that needs no SQL, JSON, and access to the Battle Pass, VIP and Cosmetic Shop systems. There is also a file that gives your editor autocomplete for every function.
+Functions that only Morpheus has: timers, a storage that needs no SQL, JSON, and access to the Battle Pass, VIP, Cosmetic Shop and Limit Breaker systems. There is also a file that gives your editor autocomplete for every function.
 
 These follow the same rule as the rest of the API: an invalid index, scope or key, or a limit reached, is **not** a script error. The function returns `0`, `""` or `nil`, and when the mistake is in the script a warning with the file and line goes to the log (at most 40 such warnings per load).
 
@@ -11,7 +11,10 @@ These follow the same rule as the rest of the API: an invalid index, scope or ke
 | [JSON](#json) | `JsonEncode`, `JsonDecode` |
 | [Battle Pass](#battle-pass) | `BattlePassIsActive`, `BattlePassGetSeason`, `BattlePassGetMaxLevel`, `BattlePassGetLevel`, `BattlePassGetXp`, `BattlePassGetXpNeeded`, `BattlePassGetTotalXp`, `BattlePassGetXpToday`, `BattlePassGetPlan`, `BattlePassAddXp` |
 | [VIP](#vip) | `VipGetLevel`, `VipGetExpireDate`, `VipSet` |
-| [Cosmetics](#cosmetics) | `CosmeticIsLoaded`, `CosmeticHas`, `CosmeticGetBonus`, `CosmeticGive` |
+| [Cosmetics](#cosmetics) | `CosmeticIsLoaded`, `CosmeticHas`, `CosmeticGetBonus`, `CosmeticGive`, `CosmeticGetEquipped` |
+| [Limit Breaker](#limit-breaker) | `LimitBreakGetLevel`, `LimitBreakIsActive`, `LimitBreakGetEnergy`, `LimitBreakGetState` |
+
+These systems also have their own events: `OnBattlePassLevelUp`, `OnLimitBreak`, `OnCosmeticPurchase` and `OnShopPurchase`. See [Events](events.md#morpheus-events).
 
 ## Timers
 
@@ -48,6 +51,7 @@ Rules:
 * `functionName` is the **name of a global function**, as text: letters, digits and `_`, up to 64 characters. A `local function` cannot be used. An invalid name returns `0`.
 * `ms` is kept between 100 and 86,400,000 (24 hours). Timers are checked every 100 ms, so that is the precision.
 * At most 512 timers can be alive at the same time. Beyond that, `0` is returned.
+* At most 64 timer functions run in one 100 ms check. The others run on the next check, 100 ms later.
 * **Every timer is removed by `/reload lua`**, by a shutdown, and when the script that created it is disabled by errors. Create your timers when the script loads (or in `OnReadScript`) and they come back after each reload.
 * An error inside the function is logged with file and line and counts towards `LuaMaxErrorsPerScript` of the script that created the timer.
 * A repeating timer does not "catch up": if the server was stuck for 10 seconds, the function runs once, not many times.
@@ -106,18 +110,32 @@ StorageSet("global", "boss_kills", total + 1)
 | Value | Text or number, up to 4096 bytes. |
 | Per scope | 2000 keys and 2 MB. |
 | In memory | 500 scopes and 64 MB. Older scopes that are already saved leave the memory and are read again from disk when needed. |
+| The `Storage` folder | 20000 scope files and 512 MB in total. |
+
+When a limit is reached, `StorageSet` returns `0` and a warning with the reason goes to the log.
 
 ### Where the files go
 
 `Data/Script/Storage/`, one text file per scope, one `key=value` line per key. The folder is created on the first save. A scope that becomes empty has its file removed.
 
-* Changes are written to disk at most every 5 seconds, and on `/reload lua` and shutdown. If the GameServer process is killed, at most the last 5 seconds are lost.
+* Changes are written to disk about every 5 seconds, and on `/reload lua` and shutdown. If the GameServer process is killed, at most the last 5 seconds are lost.
 * The write is safe: a new file is written completely and then swapped in. A power cut never leaves half a file.
-* If a file exists but cannot be read, that scope is unavailable (`StorageGet` returns `nil`, `StorageSet` returns `0`) until the next `/reload lua`, and the file is never overwritten.
+* While a save is happening the folder may briefly hold `*.lock` and `*.tmp` files. They belong to the server: leave them alone.
+* If a file exists but cannot be read, that scope is unavailable (`StorageGet` returns `nil`, `StorageSet` returns `0`) and the file is never overwritten. The server tries to read it again about every 2 seconds, so the scope comes back by itself when the file can be read.
 * Do not edit the files while the server is running.
 
+### Several GameServers
+
+Several GameServers can share the same `Data/Script/Storage` folder. Each one keeps its own copy in memory and merges with the disk when it saves and reads:
+
+| Case | What happens |
+|---|---|
+| Two servers change **different keys** of the same scope | Both are kept. One server never overwrites the keys of another. |
+| Two servers change **the same key** | The last write wins. |
+| A server reads a key changed by another server | It sees the new value within about 2 seconds after the other server saved it (saving happens about every 5 seconds). |
+
 {% hint style="warning" %}
-**Several GameServers.** Each GameServer keeps its own copy of the storage in memory. If two GameServers share the same `Data/Script/Storage` folder, they do not see each other's changes while running, and the last one to save wins. For data that must be shared between servers in real time, use [SQL](sql.md).
+The storage is not a transaction. A counter that two servers read, add to and write back loses part of the additions, because each server adds on top of the value it read. A value counted by more than one GameServer must go to the database: see [SQL](sql.md).
 {% endhint %}
 
 ## JSON
@@ -232,10 +250,20 @@ Read and grant items of the [Cosmetic Shop](../muserver/customs/cosmetic-shop.md
 | `CosmeticHas(aIndex, kind, id)` | 1 / 0 | `1` when the account owns it. `kind`: `1` skin, `2` rune. `id`: 1 to 64. |
 | `CosmeticGetBonus(aIndex, bonusType)` | number | Percent given by the active skin plus the active rune, for one bonus type. |
 | `CosmeticGive(aIndex, kind, id)` | 1 / 0 | Grants a skin or rune for free. `1` = already owned, or the request was sent. |
+| `CosmeticGetEquipped(aIndex)` | table | The skin and the rune the character has equipped: `{ Skin = id, Rune = id }`. |
 
 Bonus types: `1` experience, `2` drop, `3` zen, `4` PvE damage, `5` PvE defense, `6` PvP damage, `7` PvP defense, `8` maximum HP, `9` attack speed.
 
-`CosmeticGive` sends the request to the DataServer. The ownership appears in `CosmeticHas` when the DataServer answers.
+`CosmeticGive` sends the request to the DataServer. The ownership appears in `CosmeticHas` when the DataServer answers. A cosmetic granted this way does not fire `OnCosmeticPurchase`.
+
+`CosmeticGetEquipped` always returns the table. A field is `0` when nothing is equipped, the Cosmetic Shop is off, the player is not in game or the data has not arrived yet.
+
+```lua
+local equipped = CosmeticGetEquipped(aIndex)
+if equipped.Skin == 3 then
+    NoticeSend(aIndex, 1, "Nice skin!")
+end
+```
 
 ```lua
 -- give skin 3 to whoever completes the event, once
@@ -250,9 +278,41 @@ function GiveEventSkin(aIndex)
 end
 ```
 
+## Limit Breaker
+
+Read the state of the [Limit Breaker](../muserver/customs/limit-breaker.md) of a player. These functions only read: a script cannot give energy, activate or end the Limit Breaker.
+
+| Function | Returns | Description |
+|---|---|---|
+| `LimitBreakGetLevel(aIndex)` | number | Mastery level of the character. `0` when the system is off, the player is not in game or the data has not arrived yet. |
+| `LimitBreakIsActive(aIndex)` | 1 / 0, seconds | `1` while the Limit Breaker is active, `0` otherwise. Second value: seconds left of the activation (`0` when not active). |
+| `LimitBreakGetEnergy(aIndex)` | energy, maximum | Energy in percent, as a whole number rounded down. Second value: the maximum, in percent (`EnergyMax` of `LimitBreakConfig.txt`). |
+| `LimitBreakGetState(aIndex)` | number | State of the character, see below. |
+
+| State | Meaning |
+|---|---|
+| 0 | No state |
+| 1 | Locked (no item that unlocks it) |
+| 2 | Charging |
+| 3 | Ready |
+| 4 | Active |
+| 5 | Cooldown |
+
+```lua
+local active, secondsLeft = LimitBreakIsActive(aIndex)
+if active == 1 then
+    NoticeSend(aIndex, 1, "Limit Breaker: " .. secondsLeft .. " second(s) left.")
+else
+    local energy, max = LimitBreakGetEnergy(aIndex)
+    NoticeSend(aIndex, 1, "Energy: " .. energy .. "% of " .. max .. "%")
+end
+```
+
+To react at the moment a player activates it, use the [`OnLimitBreak`](events.md#onlimitbreak) event.
+
 ## Editor autocomplete
 
-`Data/Script/System/Morpheus.d.lua` describes every function of this documentation for your code editor: the 250 standard functions, the 25 extras, `BridgeFunctionAttach` and the 44 events, with their arguments. The server never loads this file.
+`Data/Script/System/Morpheus.d.lua` describes every function of this documentation for your code editor: the 250 standard functions, the 30 extras, `BridgeFunctionAttach` and the 48 events, with their arguments. The server never loads this file.
 
 With it, the editor completes function names as you type, shows the arguments, and underlines a misspelled function before you send the script to the server.
 

@@ -1,6 +1,6 @@
 # Functions
 
-Everything a script can call. The 250 standard functions have the same names and arguments used by Matrix-style scripts. Morpheus adds 25 more (timers, storage, JSON, Battle Pass, VIP, cosmetics), listed in [Morpheus extras](morpheus-extras.md).
+Everything a script can call. The 250 standard functions have the same names and arguments used by Matrix-style scripts. Morpheus adds 30 more (timers, storage, JSON, Battle Pass, VIP, cosmetics, Limit Breaker), listed in [Morpheus extras](morpheus-extras.md).
 
 ## Where each function is
 
@@ -11,7 +11,8 @@ Everything a script can call. The 250 standard functions have the same names and
 | [World functions](functions-world.md) | Inventory, Items, Money, Monsters, Movement and maps, Effects, Party, Guild, Invasions |
 | [Messages, commands and configuration](functions-messages.md) | Messages and notices, Commands, Configuration files |
 | [Database (SQL)](sql.md) | The 11 `SQL...` functions |
-| [Morpheus extras](morpheus-extras.md) | Timers, Storage, JSON, Battle Pass, VIP, Cosmetics |
+| [Morpheus extras](morpheus-extras.md) | Timers, Storage, JSON, Battle Pass, VIP, Cosmetics, Limit Breaker |
+| [Limits](limits.md) | Every fixed limit of the system, on one page |
 
 ## Conventions
 
@@ -108,7 +109,7 @@ On a normal GameServer the value is the state synchronized from the Castle Siege
 
 | Function | Returns | Description |
 |---|---|---|
-| `LogPrint(text)` | nothing | Writes a line in the GameServer window and log. Up to 511 characters. |
+| `LogPrint(text)` | nothing | Writes a line in the GameServer window and log. Up to 511 characters. All script output together is limited to 200 lines per second; the rest of that second is dropped. |
 | `LogColor(color, text)` | nothing | The same, with a color: `0` black, `1` red, `2` green, `3` blue. Other values from 4 to 8 select the other colors of the GameServer window; anything else is black. |
 | `GetTickCount()` | number | Milliseconds since the server machine started. Good for measuring short intervals. |
 | `RandomGetNumber(max)` | number | Random whole number from `0` to `max - 1`. Returns `0` when `max` is 0 or less. |
@@ -166,7 +167,7 @@ This server has no instanced copies of maps. Everybody is in the open world.
 | `InstanceGetPlayers(instanceID)` | empty table | **Not supported.** |
 | `InstanceSameLayer(aIndex, bIndex)` | `1` or `0` | **Partial.** With no instances everyone is in the same layer: returns `1` when both objects exist. |
 
-### Clones, client messages and skill block
+### Clones and client messages
 
 | Function | Returns | Description |
 |---|---|---|
@@ -174,7 +175,6 @@ This server has no instanced copies of maps. Everybody is in the open world.
 | `DeleteCloneByName(name)` | `0` | **Not supported.** |
 | `Send(aIndex, text)` | `0` | **Not supported.** Text channel to a script running in the game client. Client-side Lua is planned. |
 | `SendAll(text)` | `0` | **Not supported.** The same, for all players. |
-| `SetObjectSkillBlockTime(aIndex, skill, time)` | `0` | **Not supported.** There is no per-player skill block. |
 
 The warning looks like this, with the script and line of the first call:
 

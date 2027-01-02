@@ -39,6 +39,7 @@ Most scripts never notice these. Check the ones that match what your script does
 | `SetUserReset`, `SetUserMasterReset` | Saved to the database at once. The day, week and month reset counters of the character go back to zero. |
 | `MasterSkillTreeRebuild` | Only group `0` (the whole tree). |
 | `PermissionRemove` (1 to 12) | The server records the permission but does not block the action by itself. Check `PermissionCheck` in the matching event. See [Permissions](functions-player.md#permissions). |
+| `SetObjectSkillBlockTime` | The time is in **milliseconds**, up to 24 hours. A time of 0 or less, or left out, removes the block. The skill is the skill index of the server. See [PK, chat and account](functions-player.md#pk-chat-and-account). |
 | `GetObjectIndexByName` | Upper and lower case must match. |
 | `GetObjectPassword`, `GetObjectPersonalCode` | Always `""`. |
 | `GetSpecialCode` | Always `0`. |
@@ -66,11 +67,14 @@ Most scripts never notice these. Check the ones that match what your script does
 
 | Function | On this server |
 |---|---|
-| `NoticeSend`, `NoticeSendToAll` | Text up to 249 characters. |
+| `NoticeSend`, `NoticeSendToAll`, `NoticeGlobalSend` | Type `0` = golden text in the middle of the screen, `1` = system line in the chat, `10` to `15` = sliding banner. Avoid type `2` (guild notice format). Text up to 249 characters (127 for the global one). See [Notice types](functions-messages.md#notice-types). |
+| `NoticeType` | Color, opacity and speed only apply to the sliding types, 10 to 15. The speed is divided by 10; `0` = default speed. |
 | `NoticeLangGlobalSend` | Reaches the players of this GameServer only. |
-| `MessageSend`, `MessageSendToAll` | Colors are mapped to the chat styles the client has. See [the table](functions-messages.md#chat-and-other-messages). |
-| `SendTimeLimit` | The countdown shows no text; the text is sent as a system message. |
-| `PostSend` | Four post styles; reaches this GameServer only. |
+| `MessageSend`, `MessageSendToAll` | Colors are mapped to the chat channels the client has, with no sender name. The two functions use different color numbers. See [the tables](functions-messages.md#messagesend-and-messagesendtoall). |
+| `ChatTargetSend` | Only the target player sees the bubble, and only if the speaker is on that player's screen. |
+| `SendTimeLimit` | The time is in seconds and shows as `MM:SS` only up to 10:59. **The client does not count down by itself**: send the new value every second. The text is sent as a system line, so pass `""` while counting. |
+| `PostSend` | Four post styles (types 1 to 4); reaches this GameServer only. Text up to 99 characters. |
+| `SendFriendMemo` | Text up to 995 characters. The letter is dropped without notice when the recipient does not exist, is below level 6 or already has 50 letters. |
 | `Send`, `SendAll` | Do nothing yet (client-side Lua is planned). |
 
 ### Guild, party and world
@@ -81,14 +85,15 @@ Most scripts never notice these. Check the ones that match what your script does
 | `SetObjectGuildNotice` | Saved to the database and sent to the members. |
 | `PartyDelMember` | With 2 members, removing one ends the party. |
 | `GetCastleSiegeState` | Returns the state as a number, `-1` to `9`. |
-| `Instance...` functions, `CreateCloneByName`, `DeleteCloneByName`, `SetObjectSkillBlockTime` | Not available. See [Not supported](functions.md#not-supported). |
+| `Instance...` functions, `CreateCloneByName`, `DeleteCloneByName` | Not available. See [Not supported](functions.md#not-supported). |
 
 ### Events
 
 | Event | On this server |
 |---|---|
-| `OnUserRespawn` | `KillerType`: `0` monster or player, `1` Chaos Castle, `2` guild war, `3` duel. A kill by a player outside a duel or guild war is `0`. |
-| `OnMonsterDieGiveItem` | Covers the common monster drop (item or zen). Item bags, `ItemDrop.txt`, quest and event drops do not pass here. |
+| `OnUserRespawn` | `KillerType` as scripts expect: `0` monster or environment, `1` player, `2` guild war, `3` duel. A death with no registered killer (poison, reflected damage) repeats the value of the previous death. |
+| `OnMonsterDieGiveItem` | Covers the common monster drop (item or zen) and the drops of `ItemDrop.txt`. Event item bags, quest drops and the drops of events and invasions do not pass here. |
+| `OnResetCommand`, `OnMasterResetCommand` | Fire for the command, the automatic reset and a reset asked through an NPC. |
 | `OnUserDamage` | Only damage dealt by players. Elemental, reflected, poison and summon damage do not pass here. |
 | `OnUserExperience` | The number shown on screen is the one from before the script; the character receives the value the script returned. |
 | `OnPotionInfinite` | Antidote is not covered. |
@@ -103,10 +108,15 @@ Most scripts never notice these. Check the ones that match what your script does
 | `io.open`, `os.execute`, `os.remove`, `os.rename`, `os.getenv`, `os.exit`, `dofile`, `loadfile`, `debug`, `package.loadlib` | Blocked. The call raises a script error and is logged as `BLOQUEADO`. See [Security](README.md#security). |
 | `require` | Only files inside `Data/Script`. |
 | Compiled scripts | Not accepted. Use the plain text `.lua`. |
-| `ConfigReadNumber`, `ConfigReadString`, `ConfigSaveString` | Limited to the server data folders. See [Configuration files](functions-messages.md#configuration-files). |
+| `ConfigReadNumber`, `ConfigReadString`, `ConfigSaveString` | Limited to the server data folders. `ConfigSaveString` refuses a file over 1 MB and more than 200 new files per script load. See [Configuration files](functions-messages.md#configuration-files). |
+| `BridgeFunctionAttach` | Up to 64 handlers per event. A handler given by name must be a plain global name, up to 64 characters (`MyTable.Function` is not accepted: pass the function itself). |
+| `CommandSend` | Refuses `/reload` commands. |
+| Slow handlers | A call that takes more than half of `LuaMaxExecMs` is logged as slow and counts as an error. A script that is slow many times is disabled like one with errors. |
 | SQL | `SQLQuery` accepts up to 4096 characters and `SQLAsyncQuery` up to 2048. Commands that leave the database are refused by default. See [Database](sql.md). |
 
 A script that writes its own log or data file with `io.open` needs a small change: use `LogPrint` for logs, and [Storage](morpheus-extras.md#storage) or `ConfigSaveString` for data.
+
+All the fixed limits are on one page: [Limits](limits.md).
 
 ## Reading the log
 

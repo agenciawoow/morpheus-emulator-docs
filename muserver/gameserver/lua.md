@@ -17,7 +17,7 @@ If the file or a key is missing, the default of the tables below is used.
 
 ## Reload
 
-`/reload lua` re-reads this file and loads every script again. A GameServer restart does the same.
+`/reload lua` re-reads this file and loads every script again. So does **Reload > Reload Lua** in the GameServer window, and a GameServer restart.
 
 ---
 
@@ -108,6 +108,10 @@ Turning an event off does not change any rule of the game. It only stops the scr
 | `DisableOnMonsterSpawn` | 0 | 0, 1 | A monster was created or respawned. |
 | `DisableOnMinuteTick` | 0 | 0, 1 | Every minute. |
 | `DisableOnUserItemUse` | 0 | 0, 1 | A player asked to use an item. |
+| `DisableOnBattlePassLevelUp` | 0 | 0, 1 | The Battle Pass level of a player went up. |
+| `DisableOnLimitBreak` | 0 | 0, 1 | A player activated the Limit Breaker. |
+| `DisableOnCosmeticPurchase` | 0 | 0, 1 | A player bought a skin or rune in the Cosmetic Shop. |
+| `DisableOnShopPurchase` | 0 | 0, 1 | A purchase in the Morpheus Shop was charged. |
 
 ---
 
@@ -138,4 +142,5 @@ DisableOnUserWalk = 1
 - Scripts cannot write to this file and cannot read its `LuaSQL*` keys.
 - `LuaMaxExecMs` is per call, not per script. A lower value makes the server react faster to a stuck script, but a script that really needs a long loop (for example when loading) will be stopped too.
 - A disabled script (after `LuaMaxErrorsPerScript` errors) loses its events and its timers until the next `/reload lua`. Fix the file first; the log names the script, the line and the error.
-- Errors are shown in red in the GameServer window and kept in full in `GameServer/LOGS/LUA/YYYY-MM-DD.txt`.
+- Errors are shown in red in the GameServer window and kept in full in `GameServer/LOGS/LUA/YYYY-MM-DD.txt`. Script output is limited to 200 lines per second.
+- The limits that are not keys of this file (handlers per event, timers, storage, JSON, SQL results) are fixed. They are listed in [Limits](../../lua/limits.md).

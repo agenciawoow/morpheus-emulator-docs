@@ -215,8 +215,10 @@ Every asynchronous answer of every script arrives in `OnSQLAsyncResult`. Always 
 | `SQLQuery` text | 4096 characters. A longer query is **refused whole**, never cut. |
 | `SQLAsyncQuery` text | 2048 characters, refused whole when longer. |
 | `SQLGetString` | 8000 bytes per field. |
+| Columns per result | 128. The columns after that are not read. |
 | Asynchronous queue | 1000 queries waiting. More are refused (`SQLAsyncQuery` returns `0`). |
 | Asynchronous result | 5000 rows or 4 MB. The rest is dropped and a warning goes to the log. |
+| Results waiting for delivery | 256 results or 64 MB. At that point the background queries wait for the scripts to receive what is ready, and near 64 MB `SQLAsyncQuery` returns `0` until there is room. |
 
 | Key in `GameServerInfo - Lua.dat` | Default | Range | Meaning |
 |---|---|---|---|
@@ -228,6 +230,7 @@ Also:
 
 * The time a script spends waiting for a synchronous query is not counted against `LuaMaxExecMs`. The query timeout applies instead.
 * `/reload lua` and a shutdown cancel the asynchronous query that is running and drop the ones still in the queue. Their answers never arrive. Closing the scripts also closes the connections.
+* The text of a query is sent to the database in the Windows-1252 code page, whether the script file is saved as UTF-8 or ANSI. The size limits count the text after this conversion.
 * Text that comes from the database reaches the script exactly as stored, with no conversion.
 
 ## Commands that leave the database

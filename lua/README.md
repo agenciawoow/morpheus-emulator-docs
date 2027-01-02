@@ -68,6 +68,7 @@ Type `/reload lua` in game. The GameServer log shows:
 | How | What it does |
 |---|---|
 | `/reload lua` (or `/reload script`) | Calls `OnShutScript`, closes every script, loads everything again, calls `OnReadScript`. |
+| **Reload > Reload Lua** in the GameServer window | Same as `/reload lua`. |
 | `/reload all` | Includes the Lua reload. |
 | GameServer restart | Same as a reload. |
 
@@ -97,6 +98,8 @@ Errors appear in red in the GameServer window and, in full, in `GameServer/LOGS/
 
 Fix the file and type `/reload lua`.
 
+The log accepts up to 200 lines per second from scripts. Beyond that, the rest of that second is dropped and one warning is written, so a `print` inside a loop cannot fill the disk.
+
 ## Security
 
 Scripts run in a sandbox. A script can only use the functions listed in this documentation.
@@ -105,6 +108,7 @@ Scripts run in a sandbox. A script can only use the functions listed in this doc
 |---|---|
 | `io`, `os.execute`, `os.remove`, `os.rename`, `os.getenv`, `os.exit` | No access to files or programs outside the allowed folders. |
 | `dofile`, `loadfile`, `package.loadlib`, `debug` | No loading of files from other places, no native libraries. |
+| `__gc` in a metatable | `setmetatable` refuses it. A finalizer could run outside the time limit. |
 | Compiled scripts (bytecode) | Only plain text `.lua` is accepted. |
 | `require` outside `Data/Script` | `..`, drive letters and absolute paths are refused. |
 | Network, memory and process functions | They do not exist. A script cannot send files anywhere. |
@@ -125,7 +129,9 @@ SQL is open to scripts, as in Matrix-style servers: a script can read and change
 
 ## Limits and switches
 
-All in `GameServer/Data/GameServerInfo - Lua.dat`, read only when the system is on. See [GameServerInfo - Lua](../muserver/gameserver/lua.md).
+The memory and time limits and the switches are in `GameServer/Data/GameServerInfo - Lua.dat`, read only when the system is on. See [GameServerInfo - Lua](../muserver/gameserver/lua.md).
+
+Every fixed limit of the system (handlers, timers, storage, JSON, SQL, text sizes) is listed on one page: [Limits](limits.md).
 
 ## Language version
 
