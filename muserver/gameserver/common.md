@@ -19,6 +19,7 @@ INI format, one section `[GameServerInfo]`. See [GameServer overview](README.md#
 | Cash Shop block | `/reload cashshop` |
 | Hack and Hack Speed Skill blocks | `/reload hack` |
 | `DefaultLanguageSystem` | `/reload lang` or `/reload common` |
+| `MorpheusLuaSystem` | `/reload common`, then `/reload lua` |
 | Everything else | `/reload common` |
 
 ---
@@ -581,6 +582,14 @@ A delay of `0` with a value above 0 pays on every check (about once per second).
 | Key | Default | Values | Description |
 |---|---|---|---|
 | `InfinityArrow_AL0..3` | 0 | 0, 1 | `1` = elves of this account level do not consume arrows even without the Infinity Arrow buff. |
+
+## Morpheus Lua System
+
+Master switch of Lua scripting. See [Lua scripting](../../lua/README.md).
+
+| Key | Default | Values | Description |
+|---|---|---|---|
+| `MorpheusLuaSystem` | 0 | 0, 1 | `1` = the GameServer loads and runs the `.lua` scripts of `MuServer/Data/Script`. `0` = off: the Lua engine is not created, the `Script` folder and `GameServerInfo - Lua.dat` are not read, and no script is called. After changing it, restart the GameServer or type `/reload common` followed by `/reload lua`. Set it in every GameServer that should run scripts. Limits and the database connection of scripts are in [GameServerInfo - Lua](lua.md). |
 
 ---
 

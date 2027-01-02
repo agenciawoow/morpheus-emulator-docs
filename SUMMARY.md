@@ -69,6 +69,7 @@
   * [GameServerInfo - Command](muserver/gameserver/command.md)
   * [GameServerInfo - Custom](muserver/gameserver/custom.md)
   * [GameServerInfo - Event](muserver/gameserver/event.md)
+  * [GameServerInfo - Lua](muserver/gameserver/lua.md)
   * [GameServerInfo - Skill](muserver/gameserver/skill.md)
   * [Castle Siege server (GameServerCS)](muserver/gameserver/castle-siege-server.md)
   * [Multiple GameServers](muserver/gameserver/multiple-gameservers.md)
@@ -171,6 +172,19 @@
   * [Custom Top](muserver/customs/custom-top.md)
   * [Death Message](muserver/customs/death-message.md)
   * [Command Description](muserver/customs/command-description.md)
+
+## Lua scripting
+
+* [Lua scripting](lua/README.md)
+* [Events](lua/events.md)
+* [Functions](lua/functions.md)
+  * [Player functions](lua/functions-player.md)
+  * [World functions](lua/functions-world.md)
+  * [Messages, commands and configuration](lua/functions-messages.md)
+* [Database (SQL)](lua/sql.md)
+* [Morpheus extras](lua/morpheus-extras.md)
+* [Examples](lua/examples.md)
+* [Running ready-made scripts](lua/migrating-scripts.md)
 
 ## Client
 

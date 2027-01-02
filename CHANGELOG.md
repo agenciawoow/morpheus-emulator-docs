@@ -38,6 +38,7 @@ Most custom systems are switched on in `GameServer/Data/GameServerInfo - Custom.
 | Limit Breaker | A power state the player charges by playing and activates for a limited time, with an aura and server-validated bonuses | [Limit Breaker](muserver/customs/limit-breaker.md) |
 | Cosmetic Shop | Skins and ground runes that change the character's look, with a 3D preview; ownership per account, checked on the server | [Cosmetic Shop](muserver/customs/cosmetic-shop.md) |
 | Boss HP Bar and Top 5 Damage | Health bar for bosses, live Top 5 of damage dealers and a victory screen, on PC, mobile and browser | [Boss HP Bar](muserver/customs/boss-hp-bar.md) |
+| Lua scripting | Add your own commands, rewards, events and rules with `.lua` scripts, using the function and event names of Matrix-style scripts plus timers, storage and JSON; sandboxed, off by default, and a broken script never stops the server | [Lua scripting](lua/README.md) |
 
 ### Gameplay and economy customs
 
